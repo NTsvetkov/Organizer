@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Organizer;
 use App\Entity\Place;
 use App\Form\Type\ImageUploadType;
+use App\Form\Type\NewItemsType;
 use App\Repository\PlaceRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -62,11 +63,13 @@ class OrganizerType extends AbstractType
         }
 
         if ($isNew || $isContainer) {
-            $builder->add('content', TextareaType::class, [
-                'label' => 'Какво има вътре',
-                'required' => false,
-                'attr' => ['rows' => 4],
-            ]);
+            $builder
+                ->add('newItems', NewItemsType::class)
+                ->add('content', TextareaType::class, [
+                    'label' => 'Бележка',
+                    'required' => false,
+                    'attr' => ['rows' => 2],
+                ]);
         }
 
         $builder->add('Picture', ImageUploadType::class);

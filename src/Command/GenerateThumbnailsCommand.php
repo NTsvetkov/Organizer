@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsCommand(name: 'app:generate-thumbnails', description: 'Generate thumbnails for existing organizer and tray pictures.')]
+#[AsCommand(name: 'app:generate-thumbnails', description: 'Generate thumbnails for existing organizer, tray and item pictures.')]
 final class GenerateThumbnailsCommand extends Command
 {
     public function __construct(
@@ -19,6 +19,8 @@ final class GenerateThumbnailsCommand extends Command
         private readonly string $organizerPicturesDirectory,
         #[Autowire('%tray_pictures_directory%')]
         private readonly string $trayPicturesDirectory,
+        #[Autowire('%item_pictures_directory%')]
+        private readonly string $itemPicturesDirectory,
     ) {
         parent::__construct();
     }
@@ -34,7 +36,7 @@ final class GenerateThumbnailsCommand extends Command
         $generated = 0;
         $skipped = 0;
 
-        foreach ([$this->organizerPicturesDirectory, $this->trayPicturesDirectory] as $directory) {
+        foreach ([$this->organizerPicturesDirectory, $this->trayPicturesDirectory, $this->itemPicturesDirectory] as $directory) {
             if (!is_dir($directory)) {
                 continue;
             }

@@ -5,6 +5,8 @@ count:
     stored: '%count% органайзър или кутия|%count% органайзъра и кутии'
     undescribed: 'Остава %count% неописано|Остават %count% неописани'
     without_photo: 'Остава %count% без снимка|Остават %count% без снимка'
+    unplaced: '%count% вещ още няма място|%count% вещи още нямат място'
+    added_items: 'Добавена е %count% вещ.|Добавени са %count% вещи.'
     labels: '%count% етикет|%count% етикета'
     sheets: '%count% лист|%count% листа'
     shifted_trays: 'Преместено е едно следващо чекмедже надясно.|Преместени са %count% следващи чекмеджета надясно.'

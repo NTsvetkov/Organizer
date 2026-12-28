@@ -2,6 +2,8 @@
 
 namespace App\Tests\Service;
 
+use App\Entity\Category;
+use App\Entity\Item;
 use App\Entity\Organizer;
 use App\Entity\Place;
 use App\Entity\Tray;
@@ -26,12 +28,27 @@ final class InventorySearchTest extends TestCase
             ),
         ];
 
+        $organizers[0]->getTrays()->first()->addItem(
+            (new Item())->setName('Потенциометър')->setCategory((new Category())->setName('Крепежи')),
+        );
+
         $found = array_map(
             static fn (array $result): string => $result['organizer']->getName() . ':' . count($result['matchingTrayIds']),
             (new InventorySearch())->search($query, $organizers),
         );
 
         self::assertSame($expected, $found);
+    }
+
+    public function testSearchItems(): void
+    {
+        $cable = (new Item())->setName('HDMI 2 м')->setCategory((new Category())->setName('Кабели'));
+        $lamp = (new Item())->setName('Лампа E27');
+        $search = new InventorySearch();
+
+        self::assertSame([$cable], $search->searchItems('кабели hdmi', [$cable, $lamp]));
+        self::assertSame([$lamp], $search->searchItems('Е27', [$cable, $lamp]));
+        self::assertSame([], $search->searchItems('', [$cable, $lamp]));
     }
 
     /**
@@ -47,6 +64,8 @@ final class InventorySearchTest extends TestCase
         yield 'every word must match' => ['резистори гайки', []];
         yield 'content of a box' => ['ръкавици', ['Зимни дрехи:1']];
         yield 'place and content together' => ['гараж шапки', ['Зимни дрехи:1']];
+        yield 'thing in a drawer' => ['потенциометър', ['Шкафче електроника:1']];
+        yield 'category of a thing' => ['крепежи', ['Шкафче електроника:1']];
         yield 'percent sign is plain text' => ['%', []];
         yield 'empty query' => ['  ', []];
     }

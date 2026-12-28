@@ -38,6 +38,9 @@
                         <a class="nav-link {{ currentRoute starts with 'admin_organizer_' ? 'active' : '' }}" href="{{ path('admin_organizer_index') }}">{{ 'Органайзъри'|trans }}</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link {{ currentRoute starts with 'item_' or currentRoute starts with 'admin_category_' ? 'active' : '' }}" href="{{ path('item_index') }}">{{ 'Вещи'|trans }}</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ currentRoute starts with 'admin_place_' ? 'active' : '' }}" href="{{ path('admin_place_index') }}">{{ 'Места'|trans }}</a>
                     </li>
                     <li class="nav-item">

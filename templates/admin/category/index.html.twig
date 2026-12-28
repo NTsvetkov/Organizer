@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Категории'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <p><a href="{{ path('item_index') }}">← {{ 'Вещи'|trans }}</a></p>
+        <div class="page-heading">
+            <div>
+                <h1>{{ 'Категории'|trans }}</h1>
+                <p>{{ 'С тях намираш всичко от един вид, независимо къде стои.'|trans }}</p>
+            </div>
+            <a class="btn btn-primary" href="{{ path('admin_category_new') }}">{{ 'Добави категория'|trans }}</a>
+        </div>
+
+        {% if categories %}
+            <ul class="place-list">
+                {% for category in categories %}
+                    <li style="--depth: 0;">
+                        <a class="category-badge" style="--category-color: {{ category.color }};" href="{{ path('item_index', {category: category.id}) }}">{{ category.name }}</a>
+                        <div class="place-actions">
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_category_edit', {id: category.id}) }}" aria-label="{{ 'Редактирай %name%'|trans({'%name%': category.name}) }}">{{ 'Редактирай'|trans }}</a>
+                            <form method="post" action="{{ path('admin_category_delete', {id: category.id}) }}" onsubmit="return confirm({{ 'Да се изтрие ли категорията? Вещите в нея остават без категория.'|trans|json_encode|e('html_attr') }});">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-category' ~ category.id) }}">
+                                <button class="btn btn-sm btn-outline-danger" aria-label="{{ 'Изтрий %name%'|trans({'%name%': category.name}) }}">{{ 'Изтрий'|trans }}</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="alert alert-info mb-0">{{ 'Няма категории. Започни с няколко по-общи, например „Електроника“, „Крепежи“ и „Кабели“.'|trans }}</p>
+        {% endif %}
+    </main>
+{% endblock %}

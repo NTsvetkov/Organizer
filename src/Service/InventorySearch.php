@@ -2,10 +2,12 @@
 
 namespace App\Service;
 
+use App\Entity\Item;
 use App\Entity\Organizer;
+use App\Entity\Tray;
 
 /**
- * Finds trays that contain every word of a query, in any order.
+ * Finds trays and things that contain every word of a query, in any order.
  */
 final class InventorySearch
 {
@@ -24,7 +26,7 @@ final class InventorySearch
      */
     public function search(string $query, iterable $organizers): array
     {
-        $words = preg_split('/[\s,;]+/u', $this->normalize($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $words = $this->words($query);
         if ([] === $words) {
             return [];
         }
@@ -35,7 +37,7 @@ final class InventorySearch
             $matchingTrayIds = [];
 
             foreach ($organizer->getTrays() as $tray) {
-                if ($this->containsAll($name . ' ' . $this->normalize((string) $tray->getContent()), $words)) {
+                if ($this->containsAll($name . ' ' . $this->trayText($tray), $words)) {
                     $matchingTrayIds[] = $tray->getId();
                 }
             }
@@ -51,6 +53,47 @@ final class InventorySearch
         ));
 
         return $results;
+    }
+
+    /**
+     * @param iterable<Item> $items
+     *
+     * @return list<Item>
+     */
+    public function searchItems(string $query, iterable $items): array
+    {
+        $words = $this->words($query);
+        $found = [];
+        foreach ([] === $words ? [] : $items as $item) {
+            if ($this->containsAll($this->itemText($item), $words)) {
+                $found[] = $item;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function words(string $query): array
+    {
+        return preg_split('/[\s,;]+/u', $this->normalize($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    }
+
+    private function trayText(Tray $tray): string
+    {
+        $texts = [$this->normalize((string) $tray->getContent())];
+        foreach ($tray->getItems() as $item) {
+            $texts[] = $this->itemText($item);
+        }
+
+        return implode(' ', $texts);
+    }
+
+    private function itemText(Item $item): string
+    {
+        return $this->normalize($item->getName() . ' ' . $item->getCategory()?->getName());
     }
 
     /**

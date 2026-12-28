@@ -57,6 +57,22 @@ class TrayRepository extends ServiceEntityRepository
         return $this->findBy(['Organizer' => $organizer], ['Row' => 'ASC', 'Pillar' => 'ASC']);
     }
 
+    /**
+     * @return Tray[] Every drawer and box, by organizer name and then by position.
+     */
+    public function findAllByLocation(): array
+    {
+        return $this->createQueryBuilder('tray')
+            ->join('tray.Organizer', 'organizer')
+            ->addSelect('organizer')
+            ->orderBy('organizer.Name', 'ASC')
+            ->addOrderBy('organizer.id', 'ASC')
+            ->addOrderBy('tray.Row', 'ASC')
+            ->addOrderBy('tray.Pillar', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
     private function overlaps(Tray $first, Tray $second): bool
     {
         if ($first->getId() === $second->getId()

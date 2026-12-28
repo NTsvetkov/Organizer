@@ -1,0 +1,11 @@
+<section class="search-organizer" aria-labelledby="search-unplaced">
+    <div class="search-organizer-heading">
+        <h3 id="search-unplaced">{{ 'Без място'|trans }}</h3>
+        <a href="{{ path('item_index', {unplaced: 1}) }}">{{ 'Всички без място'|trans }} →</a>
+    </div>
+    <ul class="item-list">
+        {% for item in items %}
+            <li><a href="{{ path('item_edit', {id: item.id}) }}">{{ item.name }}</a> {{ include('item/_category.html.twig', {category: item.category}) }}</li>
+        {% endfor %}
+    </ul>
+</section>

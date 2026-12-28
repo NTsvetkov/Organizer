@@ -412,6 +412,39 @@ a.organizer-empty-cell:hover, a.organizer-empty-cell:focus {
 .dashboard-search + .place-heading { margin-top: 0; }
 .container-content { padding: 1rem; border: 1px solid var(--bs-border-color); border-radius: .5rem; background: var(--surface); }
 
+/* A category color sits in a dot, so the text keeps its contrast whatever color is chosen. */
+.category-badge, .item-filters .has-color, .tray-items .has-color { --dot: .6rem; }
+.category-badge::before, .item-filters .has-color::before, .tray-items .has-color::before {
+    content: '';
+    display: inline-block;
+    width: var(--dot);
+    height: var(--dot);
+    margin-right: .35rem;
+    border: 1px solid rgba(0, 0, 0, .25);
+    border-radius: 50%;
+    background: var(--category-color);
+}
+.category-badge { color: #495057; font-size: .875rem; white-space: nowrap; }
+
+.item-list { margin: 0 0 1rem; padding: 0; list-style: none; }
+.item-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; padding: .35rem 0; border-bottom: 1px solid #e9ecef; overflow-wrap: anywhere; }
+.container-content .item-list { margin: 0; }
+.container-content .item-list li:last-child { border-bottom: 0; }
+.item-list-full li { padding: .6rem 0; }
+.item-location { margin-left: auto; color: #6c757d; font-size: .9rem; }
+.tray-items { display: flex; flex-direction: column; gap: .15rem; }
+
+.item-add { margin-bottom: 1.25rem; }
+.item-add > summary { list-style: none; }
+.item-add > summary::-webkit-details-marker { display: none; }
+.item-add[open] > summary { margin-bottom: 1rem; }
+
+.item-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.item-filters a { padding: .3rem .75rem; border: 1px solid #ced4da; border-radius: 2rem; color: #212529; text-decoration: none; }
+.item-filters a:hover { border-color: #0d6efd; }
+.item-filters a.active { border-color: #0d6efd; background: #e7f1ff; font-weight: 600; }
+.item-filters small { color: #6c757d; font-weight: 400; }
+
 .place-list { margin: 0; padding: 0; list-style: none; }
 .place-list li {
     display: flex;

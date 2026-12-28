@@ -23,12 +23,13 @@
         </form>
 
         {% if query %}
-            {% set organizerCount = searchLayouts|length %}
+            {% set organizerCount = searchLayouts|length + unplacedMatches|length %}
             <section class="search-results" aria-labelledby="search-results-heading">
                 <div class="d-flex justify-content-between align-items-baseline gap-3 mb-2">
                     <h2 id="search-results-heading">{{ 'Резултати за „%query%“'|trans({'%query%': query}) }}</h2>
                     <span class="text-muted">{{ 'count.results'|trans({'%count%': organizerCount}) }}</span>
                 </div>
+                {% if unplacedMatches %}{{ include('item/_unplaced_matches.html.twig', {items: unplacedMatches}) }}{% endif %}
                 {% for layout in searchLayouts %}
                     {% set organizer = layout.organizer %}
                     {% set matchCount = layout.matchingTrayIds|length %}
@@ -44,6 +45,7 @@
                             <a href="{{ path('organizer_show', {id: organizer.id}) }}">{{ 'Отвори'|trans }} →</a>
                         </div>
                         {% if organizer.container %}
+                            {% if organizer.boxTray.items|length %}{{ include('item/_list.html.twig', {items: organizer.boxTray.items, tray: organizer.boxTray}) }}{% endif %}
                             {% if organizer.content %}<p class="tray-content mb-0">{{ organizer.content }}</p>{% endif %}
                         {% else %}
                         <div data-grid-region>
@@ -58,10 +60,13 @@
                         {% endif %}
                     </section>
                 {% else %}
-                    <p class="alert alert-light border mb-0">{{ 'Няма чекмеджета или органайзъри, които съдържат всички търсени думи.'|trans }}</p>
+                    {% if not unplacedMatches %}<p class="alert alert-light border mb-0">{{ 'Няма вещи, чекмеджета или органайзъри, които съдържат всички търсени думи.'|trans }}</p>{% endif %}
                 {% endfor %}
             </section>
         {% else %}
+            {% if unplacedCount %}
+                <p><a href="{{ path('item_index', {unplaced: 1}) }}">{{ 'count.unplaced'|trans({'%count%': unplacedCount}) }} →</a></p>
+            {% endif %}
             {% for group in groups %}
                 {% if groups|length > 1 or group.place %}
                     <h2 class="place-heading"{% if group.place %} id="place-{{ group.place.id }}"{% endif %}>{{ group.place ? group.place.path : 'Без място'|trans }}</h2>

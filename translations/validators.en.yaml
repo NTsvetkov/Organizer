@@ -6,3 +6,5 @@
 'Тези чекмеджета остават извън новия размер: {{ trays }}. Първо ги премести или изтрий.': 'These drawers don''t fit the new size: {{ trays }}. Move or delete them first.'
 'Чекмеджето се застъпва с друго чекмедже в този органайзър.': 'The drawer overlaps another drawer in this organizer.'
 'Чекмеджето трябва да е изцяло в рамките на органайзъра.': 'The drawer must fit entirely inside the organizer.'
+'Вече има такава категория.': 'This category already exists.'
+'„{{ name }}…“ е твърде дълго за един ред.': '“{{ name }}…” is too long for one line.'

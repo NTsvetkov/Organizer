@@ -20,6 +20,7 @@
 .phpunit.result.cache
 ###< phpunit/phpunit ###
 /.idea
+/public/uploads/item-pictures/*
 /public/uploads/organizer-pictures/*
 /public/uploads/tray-pictures/*
 /.codex-worktrees/

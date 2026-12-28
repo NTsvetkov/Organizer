@@ -2,9 +2,11 @@
 
 namespace App\Form;
 
+use App\Entity\Category;
 use App\Entity\Organizer;
 use App\Entity\Tray;
 use App\Form\Type\ImageUploadType;
+use App\Form\Type\NewItemsType;
 use App\Service\GridAddress;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
@@ -28,10 +30,14 @@ class TrayType extends AbstractType
             ]);
         }
 
+        if ($options['new_items']) {
+            $builder->add('newItems', NewItemsType::class, ['data' => ['category' => $options['new_items_category']]]);
+        }
+
         $builder
             ->add('Picture', ImageUploadType::class)
             ->add('Content', TextareaType::class, [
-                'label' => 'Съдържание',
+                'label' => 'Бележка',
                 'required' => false,
             ])
             ->add('Row', ...$this->position('Ред', $options['grid_organizer']?->getNumRows(), strval(...)))
@@ -53,8 +59,12 @@ class TrayType extends AbstractType
             'data_class' => Tray::class,
             'include_organizer' => true,
             'grid_organizer' => null,
+            'new_items' => false,
+            'new_items_category' => null,
         ]);
         $resolver->setAllowedTypes('include_organizer', 'bool');
+        $resolver->setAllowedTypes('new_items', 'bool');
+        $resolver->setAllowedTypes('new_items_category', ['null', Category::class]);
         $resolver->setAllowedTypes('grid_organizer', ['null', Organizer::class]);
     }
 

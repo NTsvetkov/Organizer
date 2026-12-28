@@ -1,0 +1,9 @@
+{# Things in one drawer or box. "panel" opens them in the side panel. #}
+<ul class="item-list">
+    {% for item in items %}
+        <li>
+            <a href="{{ path('item_edit', {id: item.id, tray: tray.id}) }}"{% if panel|default(false) %} data-panel-link{% endif %}>{{ item.name }}</a>
+            {{ include('item/_category.html.twig', {category: item.category}) }}
+        </li>
+    {% endfor %}
+</ul>

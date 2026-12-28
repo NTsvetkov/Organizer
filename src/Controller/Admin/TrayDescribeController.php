@@ -39,7 +39,7 @@ final class TrayDescribeController extends AbstractController
         $cells = $trayGridBuilder->unfinishedCells(
             $organizer,
             $trayRepository->findForOrganizer($organizer),
-            static fn (Tray $tray): bool => (bool) ($photosOnly ? $tray->getPicture() : $tray->getContent()),
+            static fn (Tray $tray): bool => (bool) ($photosOnly ? $tray->getPicture() : $tray->getContent() || !$tray->getItems()->isEmpty()),
         );
         $cell = max(0, $request->query->getInt('cell'));
 

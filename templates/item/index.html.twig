@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Вещи'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <div class="page-heading">
+            <div>
+                <h1>{{ 'Вещи'|trans }}</h1>
+                <p>{{ 'Всичко, описано поотделно, независимо къде стои.'|trans }}</p>
+            </div>
+            <a class="btn btn-outline-secondary" href="{{ path('admin_category_index') }}">{{ 'Категории'|trans }}</a>
+        </div>
+
+        <details class="item-add"{% if not totalCount or not form.vars.valid %} open{% endif %}>
+            <summary class="btn btn-primary">{{ 'Добави вещи'|trans }}</summary>
+            {{ form_start(form, {attr: {class: 'app-form'}}) }}
+                {{ form_widget(form) }}
+                <button class="btn btn-primary">{{ 'Добави'|trans }}</button>
+            {{ form_end(form) }}
+        </details>
+
+        {% if totalCount %}
+            <nav class="item-filters" aria-label="{{ 'Филтър'|trans }}">
+                {% set all = not currentCategory and not unplaced %}
+                <a href="{{ path('item_index') }}"{% if all %} class="active" aria-current="page"{% endif %}>{{ 'Всички'|trans }} <small>{{ totalCount }}</small></a>
+                <a href="{{ path('item_index', {unplaced: 1}) }}"{% if unplaced %} class="active" aria-current="page"{% endif %}>{{ 'Без място'|trans }} <small>{{ unplacedCount }}</small></a>
+                {% for category in categories %}
+                    {% set active = currentCategory and currentCategory.id == category.id %}
+                    <a href="{{ path('item_index', {category: category.id}) }}" style="--category-color: {{ category.color }};" class="has-color{{ active ? ' active' }}"{% if active %} aria-current="page"{% endif %}>{{ category.name }} <small>{{ categoryCounts[category.id]|default(0) }}</small></a>
+                {% endfor %}
+            </nav>
+
+            <ul class="item-list item-list-full">
+                {% for item in items %}
+                    <li>
+                        <a href="{{ path('item_edit', {id: item.id}) }}">{{ item.name }}</a>
+                        {{ include('item/_category.html.twig', {category: item.category}) }}
+                        <span class="item-location">
+                            {% if item.tray %}
+                                {% set organizer = item.tray.organizer %}
+                                <a href="{{ path('tray_show', {id: item.tray.id}) }}">{% if organizer.place %}{{ organizer.place.path }} › {% endif %}{{ organizer.name }}{% if not organizer.container %} › {{ item.tray.address }}{% endif %}</a>
+                            {% else %}
+                                {{ 'Без място'|trans }}
+                            {% endif %}
+                        </span>
+                    </li>
+                {% else %}
+                    <li>{{ unplaced ? 'Всичко си има място.'|trans : 'Няма вещи в тази категория.'|trans }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </main>
+{% endblock %}

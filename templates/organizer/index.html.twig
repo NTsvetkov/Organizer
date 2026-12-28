@@ -17,7 +17,7 @@
             </div>
             <div class="action-list">
                 {% if organizer.container %}
-                    <a class="btn btn-primary" href="{{ path('admin_organizer_edit', {id: organizer.id}) }}">{{ 'Редактирай'|trans }}</a>
+                    <a class="btn btn-primary" href="{{ path('admin_organizer_edit', {id: organizer.id}) }}">{{ 'Редактирай или добави вещи'|trans }}</a>
                     <a class="btn btn-outline-secondary" href="{{ path('admin_label_index', {organizer: organizer.id}) }}">{{ 'Етикети'|trans }}</a>
                 {% elseif editing %}
                     <a class="btn btn-primary" href="{{ path('organizer_show', {id: organizer.id}) }}">{{ 'Готово'|trans }}</a>
@@ -32,7 +32,13 @@
         </header>
 
         {% if organizer.container %}
-            <p class="tray-content container-content">{{ organizer.content ?: 'Няма описано съдържание.'|trans }}</p>
+            {% set boxItems = organizer.boxTray.items %}
+            {% if boxItems|length %}
+                <div class="container-content mb-3">{{ include('item/_list.html.twig', {items: boxItems, tray: organizer.boxTray}) }}</div>
+            {% endif %}
+            {% if organizer.content or not boxItems|length %}
+                <p class="tray-content container-content">{{ organizer.content ?: 'Няма описано съдържание.'|trans }}</p>
+            {% endif %}
         {% else %}
         <div data-grid-region>
             {% for message in app.flashes('info') %}

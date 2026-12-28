@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ item.name }}{% endblock %}
+
+{% block body %}
+    {% set back = backTray ? {tray: backTray} : {} %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ backTray ? path('tray_show', {id: backTray}) : path('item_index') }}">← {{ backTray ? 'Назад'|trans : 'Вещи'|trans }}</a></p>
+        <div data-panel-content>
+            <p class="eyebrow">{{ 'Редакция на вещ'|trans }}</p>
+            <h1>{{ item.name }}</h1>
+
+            {{ form_start(form, {action: app.request.requestUri, attr: {class: 'app-form', 'data-panel-form': ''}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.category) }}
+                {{ form_row(form.tray) }}
+                {% if item.picture %}
+                    <a href="{{ asset('uploads/item-pictures/' ~ item.picture) }}" data-lightbox="{{ item.name }}">
+                        <img data-photo-preview class="tray-photo mb-2" src="{{ asset('uploads/item-pictures/thumbnails/' ~ item.picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
+                    </a>
+                {% endif %}
+                {{ form_row(form.picture, {label: item.picture ? 'Нова снимка (jpg или png)'|trans : 'Снимка (jpg или png)'|trans}) }}
+                <button class="btn btn-primary">{{ 'Запази'|trans }}</button>
+            {{ form_end(form) }}
+
+            <form class="tray-delete-form" method="post" action="{{ path('item_delete', {id: item.id}|merge(back)) }}" data-panel-form onsubmit="return confirm({{ 'Да се изтрие ли тази вещ?'|trans|json_encode|e('html_attr') }});">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-item' ~ item.id) }}">
+                <button class="btn btn-link text-danger">{{ 'Изтрий вещта'|trans }}</button>
+            </form>
+        </div>
+    </main>
+{% endblock %}

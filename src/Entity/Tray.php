@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\TrayRepository;
 use App\Service\GridAddress;
 use App\Validator\TrayPlacement;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TrayRepository::class)]
@@ -38,6 +40,16 @@ class Tray
     #[ORM\ManyToOne(targetEntity: Organizer::class, inversedBy: 'trays')]
     #[ORM\JoinColumn(nullable: false)]
     private $Organizer;
+
+    /** @var Collection<int, Item> */
+    #[ORM\OneToMany(targetEntity: Item::class, mappedBy: 'tray')]
+    #[ORM\OrderBy(['name' => 'ASC', 'id' => 'ASC'])]
+    private Collection $items;
+
+    public function __construct()
+    {
+        $this->items = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -129,6 +141,24 @@ class Tray
     public function setOrganizer(?Organizer $Organizer): self
     {
         $this->Organizer = $Organizer;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Item>
+     */
+    public function getItems(): Collection
+    {
+        return $this->items;
+    }
+
+    public function addItem(Item $item): self
+    {
+        if (!$this->items->contains($item)) {
+            $this->items->add($item);
+            $item->setTray($this);
+        }
 
         return $this;
     }

@@ -2,14 +2,17 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Category;
 use App\Entity\Organizer;
 use App\Entity\Tray;
 use App\Form\OrganizerType;
 use App\Form\TrayType;
+use App\Repository\CategoryRepository;
 use App\Repository\OrganizerRepository;
 use App\Repository\PlaceRepository;
 use App\Repository\TrayRepository;
 use App\Service\FileUploader;
+use App\Service\ItemAdder;
 use App\Service\TrayLayoutException;
 use App\Service\TrayGridBuilder;
 use App\Service\TrayLayoutShifter;
@@ -50,6 +53,7 @@ class OrganizerController extends AbstractController
         EntityManagerInterface $entityManager,
         FileUploader           $fileUploader,
         PlaceRepository        $placeRepository,
+        ItemAdder              $itemAdder,
     ): Response
     {
         $organizer = new Organizer();
@@ -64,6 +68,9 @@ class OrganizerController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $this->uploadOrganizerPicture($form, $organizer, $fileUploader);
             $entityManager->persist($organizer);
+            if ($organizer->isContainer()) {
+                $itemAdder->add($form->get('newItems'), $organizer->getBoxTray());
+            }
             $entityManager->flush();
             $this->addFlash('success', new TranslatableMessage('Добавено: %name%.', ['%name%' => $organizer->getName()]));
 
@@ -105,6 +112,8 @@ class OrganizerController extends AbstractController
         FileUploader $fileUploader,
         TrayLayoutShifter $trayLayoutShifter,
         FormFactoryInterface $formFactory,
+        ItemAdder $itemAdder,
+        CategoryRepository $categoryRepository,
         TrayRepository $trayRepository,
         TrayGridBuilder $trayGridBuilder,
     ): Response {
@@ -120,13 +129,15 @@ class OrganizerController extends AbstractController
         if ($request->query->has('column')) {
             $tray->setPillar($request->query->getInt('column'));
         }
+        $category = $request->query->has('category') ? $categoryRepository->find($request->query->getInt('category')) : null;
         $shiftedTrayCount = 0;
-        $form = $this->createTrayForm($formFactory, $tray, $trayLayoutShifter, $shiftedTrayCount);
+        $form = $this->createTrayForm($formFactory, $tray, $trayLayoutShifter, $shiftedTrayCount, $category);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->uploadTrayPicture($form, $tray, $fileUploader);
             $entityManager->persist($tray);
+            $itemAdder->add($form->get('newItems'), $tray);
             $entityManager->flush();
 
             if ($shiftedTrayCount > 0) {
@@ -136,7 +147,11 @@ class OrganizerController extends AbstractController
             if ($request->request->has('next')) {
                 $cell = $trayGridBuilder->nextEmptyCell($organizer, $trayRepository->findForOrganizer($organizer), $tray);
                 if (null !== $cell) {
-                    return $this->redirectToRoute('admin_organizer_tray_new', ['id' => $organizer->getId(), ...$cell], Response::HTTP_SEE_OTHER);
+                    return $this->redirectToRoute('admin_organizer_tray_new', array_filter([
+                        'id' => $organizer->getId(),
+                        ...$cell,
+                        'category' => $form->get('newItems')->get('category')->getData()?->getId(),
+                    ]), Response::HTTP_SEE_OTHER);
                 }
                 $this->addFlash('info', 'Няма повече празни места.');
             }
@@ -163,6 +178,7 @@ class OrganizerController extends AbstractController
         FileUploader $fileUploader,
         TrayLayoutShifter $trayLayoutShifter,
         FormFactoryInterface $formFactory,
+        ItemAdder $itemAdder,
     ): Response {
         if ($organizer->isContainer()) {
             return $this->redirectToContainerForm($organizer);
@@ -175,6 +191,7 @@ class OrganizerController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->uploadTrayPicture($form, $tray, $fileUploader);
+            $itemAdder->add($form->get('newItems'), $tray);
             $entityManager->flush();
 
             if ($shiftedTrayCount > 0) {
@@ -258,13 +275,18 @@ class OrganizerController extends AbstractController
         Request                $request,
         #[MapEntity(mapping: ['id' => 'id'])] Organizer $organizer,
         EntityManagerInterface $entityManager,
-        FileUploader           $fileUploader): Response
+        FileUploader           $fileUploader,
+        ItemAdder              $itemAdder,
+    ): Response
     {
         $form = $this->createForm(OrganizerType::class, $organizer);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->uploadOrganizerPicture($form, $organizer, $fileUploader);
+            if ($organizer->isContainer()) {
+                $itemAdder->add($form->get('newItems'), $organizer->getBoxTray());
+            }
             $entityManager->flush();
             $this->addFlash('success', 'Промените са запазени.');
 
@@ -325,11 +347,14 @@ class OrganizerController extends AbstractController
         Tray $tray,
         TrayLayoutShifter $trayLayoutShifter,
         int &$shiftedTrayCount,
+        ?Category $newItemsCategory = null,
     ): FormInterface
     {
         $builder = $formFactory->createBuilder(TrayType::class, $tray, [
             'include_organizer' => false,
             'grid_organizer' => $tray->getOrganizer(),
+            'new_items' => true,
+            'new_items_category' => $newItemsCategory,
         ]);
         $builder->addEventListener(FormEvents::SUBMIT, function (FormEvent $event) use ($trayLayoutShifter, &$shiftedTrayCount): void {
             $submittedTray = $event->getData();

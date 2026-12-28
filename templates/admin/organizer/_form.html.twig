@@ -10,7 +10,14 @@
         </div>
     {% endif %}
     {% if form.content is defined %}
-        <div data-only-for="container">{{ form_row(form.content) }}</div>
+        <div data-only-for="container">
+            {% if form.vars.data.id %}
+                {{ include('item/_list.html.twig', {items: form.vars.data.boxTray.items, tray: form.vars.data.boxTray}) }}
+            {% endif %}
+            {{ form_row(form.newItems.names) }}
+            {{ form_row(form.newItems.category) }}
+            {{ form_row(form.content) }}
+        </div>
     {% endif %}
     {% set picture = form.vars.data.Picture|default %}
     {% if picture %}

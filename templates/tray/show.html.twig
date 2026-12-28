@@ -15,8 +15,13 @@
                 </a>
             {% endif %}
 
-            <p class="tray-content">{{ tray.Content ?: 'Няма описано съдържание.'|trans }}</p>
-            <a class="btn btn-primary" href="{{ path('admin_organizer_tray_edit', {id: organizer.id, trayId: tray.id}) }}" data-panel-link>{{ 'Редактирай'|trans }}</a>
+            {% if tray.items|length %}
+                {{ include('item/_list.html.twig', {items: tray.items, tray: tray, panel: true}) }}
+            {% endif %}
+            {% if tray.Content or not tray.items|length %}
+                <p class="tray-content">{{ tray.Content ?: 'Няма описано съдържание.'|trans }}</p>
+            {% endif %}
+            <a class="btn btn-primary" href="{{ path('admin_organizer_tray_edit', {id: organizer.id, trayId: tray.id}) }}" data-panel-link>{{ 'Редактирай или добави вещи'|trans }}</a>
             <a class="btn btn-outline-secondary" href="{{ path('admin_label_index', {tray: tray.id}) }}">{{ 'Етикет'|trans }}</a>
         </div>
     </main>

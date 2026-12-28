@@ -37,7 +37,15 @@
                     {% if tray.Picture %}
                         <img src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="">
                     {% endif %}
-                    <span{% if not tray.Content %} class="text-muted"{% endif %}>{{ tray.Content ?: 'Неописано'|trans }}</span>
+                    {% if tray.items|length %}
+                        <span class="tray-items">
+                            {% for item in tray.items|slice(0, 6) %}<span{% if item.category %} class="has-color" style="--category-color: {{ item.category.color }};" title="{{ item.category.name }}"{% endif %}>{{ item.name }}</span>{% endfor %}
+                            {% if tray.items|length > 6 %}<span class="text-muted">{{ 'и още %count%'|trans({'%count%': tray.items|length - 6}) }}</span>{% endif %}
+                        </span>
+                    {% endif %}
+                    {% if tray.Content or not tray.items|length %}
+                        <span{% if not tray.Content or tray.items|length %} class="text-muted"{% endif %}>{{ tray.Content ?: 'Неописано'|trans }}</span>
+                    {% endif %}
                     {% if isEditing %}<span class="tray-resize" data-tray-resize title="{{ 'Разпъни или свий'|trans }}" aria-hidden="true"></span>{% endif %}
                 </a>
             {% elseif occupiedCells[cellKey] is not defined %}

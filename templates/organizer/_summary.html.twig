@@ -1,5 +1,6 @@
 {% if organizer.container -%}
-    {{ 'Кутия'|trans }}{% if organizer.content %} · {{ organizer.content|slice(0, 60) }}{{ organizer.content|length > 60 ? '…' }}{% endif %}
+    {% set text = organizer.boxTray.items|map(item => item.name)|merge(organizer.content ? [organizer.content] : [])|join(', ') -%}
+    {{ 'Кутия'|trans }}{% if text %} · {{ text|slice(0, 60) }}{{ text|length > 60 ? '…' }}{% endif %}
 {%- else -%}
     {{ 'count.trays'|trans({'%count%': organizer.trays|length}) }} · {{ organizer.numRows }} × {{ organizer.numColumns }}
 {%- endif %}

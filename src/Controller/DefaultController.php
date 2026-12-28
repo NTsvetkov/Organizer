@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Organizer;
 use App\Entity\Place;
+use App\Repository\ItemRepository;
 use App\Repository\OrganizerRepository;
 use App\Repository\PlaceRepository;
 use App\Service\InventorySearch;
@@ -27,12 +28,14 @@ class DefaultController extends AbstractController
         OrganizerRepository $organizerRepository,
         InventorySearch $inventorySearch,
         PlaceRepository $placeRepository,
+        ItemRepository $itemRepository,
         TrayGridBuilder $trayGridBuilder,
     ): Response
     {
         $query = trim((string) $request->query->get('q', ''));
         $places = $placeRepository->findTree();
         $organizers = $organizerRepository->findAllWithTrays();
+        $unplacedItems = $itemRepository->findWithoutPlace();
         $searchLayouts = [];
 
         foreach ($inventorySearch->search($query, $organizers) as $result) {
@@ -45,6 +48,8 @@ class DefaultController extends AbstractController
         return $this->render('home/index.html.twig', [
             'groups' => $this->groupByPlace($organizers, $places),
             'query' => $query,
+            'unplacedCount' => count($unplacedItems),
+            'unplacedMatches' => $inventorySearch->searchItems($query, $unplacedItems),
             'searchLayouts' => $searchLayouts,
         ]);
     }

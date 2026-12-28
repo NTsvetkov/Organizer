@@ -12,9 +12,15 @@
             <p class="eyebrow">{{ page_title|trans }}</p>
             <h1>{{ tray.address ?: organizer.Name }}</h1>
 
+            {% if tray.items|length %}
+                {{ include('item/_list.html.twig', {items: tray.items, tray: tray, panel: true}) }}
+            {% endif %}
+
             {{ form_start(form, {action: app.request.requestUri, attr: {class: 'app-form', 'data-panel-form': ''}}) }}
                 {{ form_errors(form) }}
-                {{ form_row(form.Content, {attr: {rows: 4, autofocus: true}}) }}
+                {{ form_row(form.newItems.names, {attr: {autofocus: true}}) }}
+                {{ form_row(form.newItems.category) }}
+                {{ form_row(form.Content, {attr: {rows: 2}}) }}
                 {% if tray.Picture %}
                     <a href="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
                         <img data-photo-preview class="tray-photo mb-2" src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
@@ -40,7 +46,7 @@
             {{ form_end(form) }}
 
             {% if tray.id is not null %}
-                <form class="tray-delete-form" method="post" action="{{ path('admin_organizer_tray_delete', {id: organizer.id, trayId: tray.id}) }}" data-panel-form data-confirm="{{ 'Сигурен ли си, че искаш да изтриеш това чекмедже?'|trans }}" onsubmit="return confirm(this.dataset.confirm);">
+                <form class="tray-delete-form" method="post" action="{{ path('admin_organizer_tray_delete', {id: organizer.id, trayId: tray.id}) }}" data-panel-form data-confirm="{{ 'Сигурен ли си, че искаш да изтриеш това чекмедже? Описаните поотделно вещи отиват в „Без място“.'|trans }}" onsubmit="return confirm(this.dataset.confirm);">
                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tray.id) }}">
                     <button class="btn btn-link text-danger">{{ 'Изтрий чекмеджето'|trans }}</button>
                 </form>

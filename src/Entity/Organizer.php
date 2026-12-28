@@ -160,16 +160,27 @@ class Organizer
 
     public function setContent(?string $content): self
     {
+        if ($this->container) {
+            $this->getBoxTray()->setContent($content);
+        }
+
+        return $this;
+    }
+
+    /**
+     * The one tray that holds everything in a box.
+     */
+    public function getBoxTray(): Tray
+    {
         if (!$this->container) {
-            return $this;
+            throw new \LogicException('Only a box has a single tray.');
         }
 
         if ($this->trays->isEmpty()) {
             $this->addTray((new Tray())->setRow(1)->setPillar(1));
         }
-        $this->trays->first()->setContent($content);
 
-        return $this;
+        return $this->trays->first();
     }
 
     /**

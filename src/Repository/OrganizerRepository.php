@@ -20,14 +20,17 @@ class OrganizerRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return Organizer[] Organizers with their trays loaded for the administrative list.
+     * @return Organizer[] Organizers with their trays and things loaded.
      */
     public function findAllWithTrays(): array
     {
         return $this->createQueryBuilder('organizer')
             ->leftJoin('organizer.trays', 'tray')
-            ->addSelect('tray')
+            ->leftJoin('tray.items', 'item')
+            ->leftJoin('item.category', 'category')
+            ->addSelect('tray', 'item', 'category')
             ->orderBy('organizer.id', 'ASC')
+            ->addOrderBy('item.name', 'ASC')
             ->getQuery()
             ->getResult();
     }

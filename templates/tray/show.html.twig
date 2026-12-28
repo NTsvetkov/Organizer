@@ -10,8 +10,8 @@
             <h1>{{ tray.address }}</h1>
 
             {% if tray.Picture %}
-                <a href="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
-                    <img class="tray-photo mb-3" src="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" alt="{{ 'Снимка на %name%'|trans({'%name%': tray.address}) }}">
+                <a href="{{ photo_path(tray, 'full') }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
+                    <img class="tray-photo mb-3" src="{{ photo_path(tray, 'full') }}" alt="{{ 'Снимка на %name%'|trans({'%name%': tray.address}) }}">
                 </a>
             {% endif %}
 

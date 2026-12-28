@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/admin/organizer')]
 final class OrganizerQrCodeController extends AbstractController
 {
-    #[Route('/{id}/qr-code.png', name: 'admin_organizer_qr_code', methods: ['GET'])]
+    #[Route('/{id}/qr-code', name: 'admin_organizer_qr_code', methods: ['GET'])]
     public function image(
         #[MapEntity(mapping: ['id' => 'id'])] Organizer $organizer,
         OrganizerUrlGenerator $organizerUrlGenerator,

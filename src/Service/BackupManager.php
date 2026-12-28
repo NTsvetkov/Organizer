@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Puts the database and all photos in one zip file, and brings them back from it.
@@ -11,9 +12,13 @@ final class BackupManager
 {
     private const DATABASE_ENTRY = 'database.sql';
     private const PHOTOS_ENTRY = 'uploads/';
+    private const PHOTO_PATTERN = '#^uploads/([a-z]+-pictures/(thumbnails/)?[^/\\\\:]+\.(jpe?g|png))$#iD';
 
     public function __construct(
         private readonly DatabaseDump $databaseDump,
+        private readonly Filesystem $filesystem,
+        #[Autowire('%photos_directory%')]
+        private readonly string $photosDirectory,
         #[Autowire('%kernel.project_dir%/public')]
         private readonly string $publicDirectory,
         #[Autowire('%kernel.project_dir%/var')]
@@ -60,14 +65,18 @@ final class BackupManager
     }
 
     /**
-     * Replaces the database and brings back the photos. Returns the path of a copy of the state before that.
+     * Replaces the database and the photos, or changes nothing when something fails. Returns the path of a copy of the
+     * state before that.
      */
     public function restore(string $path): string
     {
         // Read from the project folder for the same reason as in build().
         $localFile = $this->temporaryFile('zip');
         $databaseFile = $this->temporaryFile('sql');
+        $loadedPhotos = $this->temporaryFile('new-photos');
+        $replacedPhotos = $this->temporaryFile('old-photos');
         $zip = null;
+        $arePhotosReplaced = false;
         try {
             if (!is_file($path) || !@copy($path, $localFile)) {
                 throw new BackupException('Файлът с копието не може да се прочете.');
@@ -75,24 +84,26 @@ final class BackupManager
             $zip = $this->open($localFile);
             // First everything that can fail without touching the present data.
             $this->extract($zip, self::DATABASE_ENTRY, $databaseFile);
+            $this->extractPhotos($zip, $loadedPhotos);
             $safetyCopy = $this->save($this->varDirectory);
 
-            $this->databaseDump->import($databaseFile);
-            for ($index = 0; $index < $zip->numFiles; ++$index) {
-                $entry = (string) $zip->getNameIndex($index);
-                if (!str_starts_with($entry, self::PHOTOS_ENTRY) || str_ends_with($entry, '/') || preg_match('#(^|[/\\\\])\.\.([/\\\\]|$)#', $entry)) {
-                    continue;
-                }
-                $target = $this->publicDirectory . '/' . $entry;
-                if (!is_dir(dirname($target))) {
-                    mkdir(dirname($target), 0775, true);
-                }
-                $this->extract($zip, $entry, $target);
+            $this->databaseDump->import($databaseFile, function () use ($loadedPhotos, $replacedPhotos, &$arePhotosReplaced): void {
+                $this->replacePhotos($loadedPhotos, $replacedPhotos);
+                $arePhotosReplaced = true;
+            });
+        } catch (\Throwable $exception) {
+            if ($arePhotosReplaced) {
+                $this->replacePhotos($replacedPhotos, $loadedPhotos);
             }
+
+            throw $exception;
         } finally {
             $zip?->close();
             $this->remove($databaseFile, $localFile);
+            $this->filesystem->remove($loadedPhotos);
         }
+        // Not in "finally": if the photos could not be put back, this folder still has them.
+        $this->filesystem->remove($replacedPhotos);
 
         return $safetyCopy;
     }
@@ -142,7 +153,7 @@ final class BackupManager
      */
     private function photos(): iterable
     {
-        $root = $this->publicDirectory . '/uploads';
+        $root = $this->photosDirectory;
         if (!is_dir($root)) {
             return;
         }
@@ -165,14 +176,45 @@ final class BackupManager
         return $zip;
     }
 
+    private function extractPhotos(\ZipArchive $zip, string $directory): void
+    {
+        $this->filesystem->mkdir($directory);
+        for ($index = 0; $index < $zip->numFiles; ++$index) {
+            $entry = (string) $zip->getNameIndex($index);
+            // Nothing else belongs among the photos.
+            if (preg_match(self::PHOTO_PATTERN, $entry, $matches)) {
+                $target = $directory . '/' . $matches[1];
+                $this->filesystem->mkdir(dirname($target));
+                $this->extract($zip, $entry, $target);
+            }
+        }
+    }
+
+    /**
+     * Puts the folder $new in the place of the photos, which go to the folder $old.
+     */
+    private function replacePhotos(string $new, string $old): void
+    {
+        // Not Filesystem::rename(), which copies and deletes a folder that can't be renamed, for example an open one.
+        $hasPhotos = is_dir($this->photosDirectory);
+        $isMoved = !$hasPhotos || @rename($this->photosDirectory, $old);
+        if (!$isMoved || !@rename($new, $this->photosDirectory)) {
+            if ($isMoved && $hasPhotos) {
+                @rename($old, $this->photosDirectory);
+            }
+
+            throw new BackupException('Папката със снимките не може да се подмени. Провери дали не е отворена в друга програма.');
+        }
+    }
+
     private function extract(\ZipArchive $zip, string $entry, string $target): void
     {
         $source = $zip->getStream($entry);
-        $size = $zip->statName($entry)['size'];
-        if (false === $source || false === ($file = @fopen($target, 'wb')) || stream_copy_to_stream($source, $file) !== $size) {
+        $file = false === $source ? false : @fopen($target, 'wb');
+        $isWritten = false !== $file && false !== @stream_copy_to_stream($source, $file) && fclose($file);
+        if (!$isWritten || hash_file('crc32b', $target) !== sprintf('%08x', $zip->statName($entry)['crc'])) {
             throw new BackupException('Файл от копието не може да се извади.');
         }
-        fclose($file);
         fclose($source);
     }
 

@@ -7,8 +7,8 @@
         <a class="back-link" href="{{ path('default') }}">← {{ 'Всички органайзъри'|trans }}</a>
         <header class="organizer-header">
             {% if organizer.Picture %}
-                <a class="organizer-photo" href="{{ asset('uploads/organizer-pictures/' ~ organizer.Picture) }}" data-lightbox="{{ organizer.Name }}">
-                    <img src="{{ asset('uploads/organizer-pictures/thumbnails/' ~ organizer.Picture) }}" alt="{{ organizer.Name }}">
+                <a class="organizer-photo" href="{{ photo_path(organizer, 'full') }}" data-lightbox="{{ organizer.Name }}">
+                    <img src="{{ photo_path(organizer) }}" alt="{{ organizer.Name }}">
                 </a>
             {% endif %}
             <div class="organizer-header-text">

@@ -35,7 +35,7 @@
                 >
                     <small>{{ tray.address }}</small>
                     {% if tray.Picture %}
-                        <img src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="">
+                        <img src="{{ photo_path(tray) }}" alt="">
                     {% endif %}
                     <span{% if not tray.Content %} class="text-muted"{% endif %}>{{ tray.Content ?: 'Неописано'|trans }}</span>
                     {% if isEditing %}<span class="tray-resize" data-tray-resize title="{{ 'Разпъни или свий'|trans }}" aria-hidden="true"></span>{% endif %}

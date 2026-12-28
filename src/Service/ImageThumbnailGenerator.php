@@ -5,6 +5,23 @@ namespace App\Service;
 final class ImageThumbnailGenerator
 {
     public const DIRECTORY = 'thumbnails';
+    private const MAXIMUM_PIXELS = 100_000_000;
+    // GD keeps 4 bytes for each pixel of the whole photo, however small the file is. The rest is a reserve.
+    private const BYTES_PER_PIXEL = 5;
+    private const RESERVED_BYTES = 16 * 1024 * 1024;
+
+    /** Whether there is enough memory to open a photo of this size. */
+    public function canOpen(int $width, int $height): bool
+    {
+        $pixels = $width * $height;
+        if ($pixels > self::MAXIMUM_PIXELS) {
+            return false;
+        }
+
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        return $limit <= 0 || $pixels * self::BYTES_PER_PIXEL + self::RESERVED_BYTES <= $limit - memory_get_usage();
+    }
 
     public function generate(string $sourcePath, string $targetPath): void
     {
@@ -13,7 +30,10 @@ final class ImageThumbnailGenerator
             throw new \RuntimeException('Unable to read the uploaded image.');
         }
 
-        $imageType = $imageInfo[2];
+        [$sourceWidth, $sourceHeight, $imageType] = $imageInfo;
+        if (!$this->canOpen($sourceWidth, $sourceHeight)) {
+            throw new \RuntimeException('The image has too many pixels.');
+        }
 
         $sourceImage = match ($imageType) {
             IMAGETYPE_JPEG => imagecreatefromjpeg($sourcePath),
@@ -25,13 +45,10 @@ final class ImageThumbnailGenerator
             throw new \RuntimeException('Unable to decode the uploaded image.');
         }
 
-        if (IMAGETYPE_JPEG === $imageType) {
-            $sourceImage = $this->applyExifOrientation($sourceImage, $sourcePath);
-        }
-
-        $sourceWidth = imagesx($sourceImage);
-        $sourceHeight = imagesy($sourceImage);
-        $scale = min(1, 600 / $sourceWidth, 400 / $sourceHeight);
+        $orientation = IMAGETYPE_JPEG === $imageType ? $this->exifOrientation($sourcePath) : 1;
+        // From 5 on the photo lies on its side.
+        [$maximumWidth, $maximumHeight] = $orientation >= 5 ? [400, 600] : [600, 400];
+        $scale = min(1, $maximumWidth / $sourceWidth, $maximumHeight / $sourceHeight);
         $targetWidth = max(1, (int) round($sourceWidth * $scale));
         $targetHeight = max(1, (int) round($sourceHeight * $scale));
 
@@ -51,6 +68,9 @@ final class ImageThumbnailGenerator
             if (!imagecopyresampled($thumbnail, $sourceImage, 0, 0, 0, 0, $targetWidth, $targetHeight, $sourceWidth, $sourceHeight)) {
                 throw new \RuntimeException('Unable to resize the uploaded image.');
             }
+
+            // The small image is turned, not the big one, which would need its memory twice.
+            $thumbnail = $this->orient($thumbnail, $orientation);
 
             $thumbnailDirectory = dirname($targetPath);
             if (!is_dir($thumbnailDirectory) && !mkdir($thumbnailDirectory, 0775, true) && !is_dir($thumbnailDirectory)) {
@@ -73,15 +93,15 @@ final class ImageThumbnailGenerator
     /**
      * Phones store portrait photos sideways plus an EXIF flag, which GD drops when it saves the thumbnail.
      */
-    private function applyExifOrientation(\GdImage $image, string $sourcePath): \GdImage
+    private function exifOrientation(string $sourcePath): int
     {
-        if (!function_exists('exif_read_data')) {
-            return $image;
-        }
+        $exif = function_exists('exif_read_data') ? @exif_read_data($sourcePath) : false;
 
-        $exif = @exif_read_data($sourcePath);
-        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+        return is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+    }
 
+    private function orient(\GdImage $image, int $orientation): \GdImage
+    {
         $angle = match ($orientation) {
             3, 4 => 180,
             5, 6 => -90,

@@ -49,7 +49,10 @@ It is made for one household. Everyone who has an account can see and change eve
    composer install
    php bin/console doctrine:database:create --if-not-exists
    php bin/console doctrine:migrations:migrate
+   php bin/console app:user:create
    ```
+
+   The last command asks for the name, email and password of the first user. More users can be added on the site.
 
 4. Point your web server to the `public` folder. For a quick try, PHP's own server is enough:
 
@@ -57,9 +60,9 @@ It is made for one household. Everyone who has an account can see and change eve
    php -S localhost:8000 -t public
    ```
 
-5. Open the site. The first visit asks you to create the first user.
+5. Open the site and sign in.
 
-Photos can be up to 10 MB, so set `upload_max_filesize` and `post_max_size` in `php.ini` to at least that. The web server needs write access to `var` and `public/uploads`.
+Photos can be up to 10 MB, so set `upload_max_filesize` and `post_max_size` in `php.ini` to at least that. The web server needs write access to `var` and `uploads`. The photos are kept in `uploads`, outside `public`, and are shown only after signing in.
 
 ### Backup
 
@@ -73,11 +76,12 @@ php bin/console app:backup:restore /path/to/copy.zip
 
 A folder gets a new file with the date in its name, while an existing zip file is replaced. Without a path, the copy goes to the current folder. Run the command from cron or Task Scheduler for automatic copies.
 
-Restoring replaces the present data. A copy of it is saved in `var` first. The backup holds the users with their hashed passwords, so keep it private.
+Restoring replaces the database and all photos. A copy of the present ones is saved in `var` first, and if something fails, nothing is changed. The MySQL user must be allowed to create databases, because the copy is first loaded in a separate one. On Linux, run the command as the user of the web server. The backup holds the users with their hashed passwords, so keep it private.
 
 ### Other commands
 
 ```
+php bin/console app:user:create               # add a user
 php bin/console app:user:reset-password       # set a new password for a user
 php bin/console app:generate-thumbnails       # create missing photo thumbnails
 ```
@@ -141,7 +145,10 @@ Started by [Nikolai Tsvetkov](https://github.com/NTsvetkov) and completed by [Cl
    composer install
    php bin/console doctrine:database:create --if-not-exists
    php bin/console doctrine:migrations:migrate
+   php bin/console app:user:create
    ```
+
+   Последната команда пита за име, имейл и парола на първия потребител. Други потребители се добавят от сайта.
 
 4. Насочи уеб сървъра към папката `public`. За бърза проба стига и вграденият сървър на PHP:
 
@@ -149,9 +156,9 @@ Started by [Nikolai Tsvetkov](https://github.com/NTsvetkov) and completed by [Cl
    php -S localhost:8000 -t public
    ```
 
-5. Отвори сайта. При първото отваряне ще поиска да създадеш първия потребител.
+5. Отвори сайта и влез.
 
-Снимките може да са до 10 MB, затова `upload_max_filesize` и `post_max_size` в `php.ini` трябва да са поне толкова. Уеб сървърът трябва да може да пише в `var` и `public/uploads`.
+Снимките може да са до 10 MB, затова `upload_max_filesize` и `post_max_size` в `php.ini` трябва да са поне толкова. Уеб сървърът трябва да може да пише в `var` и `uploads`. Снимките са в `uploads`, извън `public`, и се показват само след вход.
 
 ### Резервно копие
 
@@ -165,11 +172,12 @@ php bin/console app:backup:restore /път/до/копие.zip
 
 В папка се създава нов файл с дата в името, а съществуващ zip файл се заменя. Без път копието отива в текущата папка. За автоматични копия пусни командата от cron или Task Scheduler.
 
-Възстановяването заменя сегашните данни. Преди това тяхно копие се записва в `var`. В копието са и потребителите с хешираните им пароли, затова не го споделяй.
+Възстановяването заменя базата и всички снимки. Преди това копие на сегашните се записва в `var`, а ако нещо се провали, нищо не се променя. Потребителят на MySQL трябва да може да създава бази, защото копието се зарежда първо в отделна. На Linux пускай командата като потребителя на уеб сървъра. В копието са и потребителите с хешираните им пароли, затова не го споделяй.
 
 ### Други команди
 
 ```
+php bin/console app:user:create               # добавя потребител
 php bin/console app:user:reset-password       # нова парола за потребител
 php bin/console app:generate-thumbnails       # създава липсващите миниатюри
 ```

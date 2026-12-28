@@ -70,7 +70,7 @@
                     {% for organizer in group.organizers %}
                         <a href="{{ path('organizer_show', {id: organizer.id}) }}" class="organizer-dashboard-card">
                             {% set imagePath = organizer.Picture
-                                ? asset('uploads/organizer-pictures/thumbnails/' ~ organizer.Picture)
+                                ? photo_path(organizer)
                                 : asset('images/noimage.jpg')
                             %}
                             <img src="{{ imagePath }}" alt="" loading="lazy">

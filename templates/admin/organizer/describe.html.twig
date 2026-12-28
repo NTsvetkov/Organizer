@@ -21,7 +21,7 @@
             {{ form_errors(form) }}
             <div class="photo-picker">
                 <label for="{{ form.Picture.vars.id }}">
-                    <img alt="" data-photo-preview{% if tray.Picture %} src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}"{% else %} hidden{% endif %}>
+                    <img alt="" data-photo-preview{% if tray.Picture %} src="{{ photo_path(tray) }}"{% else %} hidden{% endif %}>
                     <span class="btn {{ photosOnly ? 'btn-primary btn-lg' : 'btn-outline-primary' }}">{{ tray.Picture ? 'Снимай отново'|trans : 'Снимай чекмеджето'|trans }}</span>
                 </label>
                 {{ form_widget(form.Picture, {camera_button: false, attr: form.Picture.vars.attr|merge({class: 'visually-hidden'})}) }}

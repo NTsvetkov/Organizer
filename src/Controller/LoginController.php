@@ -17,16 +17,13 @@ class LoginController extends AbstractController
             return $this->redirectToRoute('default');
         }
 
-        if (0 === $userRepository->count([])) {
-            return $this->redirectToRoute('initial_setup');
-        }
-
         $error = $authenticationUtils->getLastAuthenticationError();
         $lastUsername = $authenticationUtils->getLastUsername();
 
         return $this->render('login/index.html.twig', [
             'last_username' => $lastUsername,
             'error'         => $error,
+            'has_users'     => $userRepository->count([]) > 0,
         ]);
     }
 }

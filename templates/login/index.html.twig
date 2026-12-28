@@ -7,6 +7,9 @@
         <h1>{{ 'Вход'|trans }}</h1>
         <p class="text-muted">{{ 'Влез, за да видиш семейния инвентар.'|trans }}</p>
 
+        {% if not has_users %}
+            <div class="alert alert-info">{{ 'Още няма потребители. Създай първия от командния ред:'|trans }}<br><code>php bin/console app:user:create</code></div>
+        {% endif %}
         {% if error %}
             <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
         {% endif %}

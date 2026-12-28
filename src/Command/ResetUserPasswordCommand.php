@@ -21,6 +21,7 @@ final class ResetUserPasswordCommand extends Command
         private readonly UserRepository $userRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordManager $passwordManager,
+        private readonly PasswordPrompt $passwordPrompt,
     ) {
         parent::__construct();
     }
@@ -53,22 +54,8 @@ final class ResetUserPasswordCommand extends Command
             return Command::FAILURE;
         }
 
-        $passwordQuestion = new Question('Нова парола (скрита): ');
-        $passwordQuestion->setHidden(true);
-        $passwordQuestion->setValidator(function (mixed $password): string {
-            if (!is_string($password) || mb_strlen($password) < UserPasswordManager::MINIMUM_LENGTH) {
-                throw new \RuntimeException(sprintf('Паролата трябва да съдържа поне %d символа.', UserPasswordManager::MINIMUM_LENGTH));
-            }
-
-            return $password;
-        });
-        $passwordQuestion->setMaxAttempts(3);
-        $plainPassword = $questionHelper->ask($input, $output, $passwordQuestion);
-
-        $confirmationQuestion = new Question('Повтори новата парола (скрита): ');
-        $confirmationQuestion->setHidden(true);
-        $confirmation = $questionHelper->ask($input, $output, $confirmationQuestion);
-        if (!is_string($confirmation) || !hash_equals($plainPassword, $confirmation)) {
+        $plainPassword = $this->passwordPrompt->ask($questionHelper, $input, $output);
+        if (null === $plainPassword) {
             $output->writeln('<error>Паролите не съвпадат. Няма направена промяна.</error>');
 
             return Command::FAILURE;

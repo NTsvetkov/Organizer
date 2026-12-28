@@ -48,6 +48,22 @@ final class ImageThumbnailGeneratorTest extends TestCase
         }
     }
 
+    public function testPhotosThatNeedTooMuchMemoryAreNotOpened(): void
+    {
+        $generator = new ImageThumbnailGenerator();
+        $previousLimit = ini_set('memory_limit', '256M');
+
+        try {
+            self::assertTrue($generator->canOpen(4000, 3000));
+            self::assertFalse($generator->canOpen(10000, 8000));
+            ini_set('memory_limit', '-1');
+            self::assertTrue($generator->canOpen(10000, 8000));
+            self::assertFalse($generator->canOpen(30000, 30000));
+        } finally {
+            ini_set('memory_limit', (string) $previousLimit);
+        }
+    }
+
     /**
      * @return iterable<array{int, int, int, string}>
      */

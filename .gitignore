@@ -20,8 +20,9 @@
 .phpunit.result.cache
 ###< phpunit/phpunit ###
 /.idea
-/public/uploads/organizer-pictures/*
-/public/uploads/tray-pictures/*
+/uploads/
+# Photos were here before; they must not get into the repository.
+/public/uploads/
 /.codex-worktrees/
 /.composer-cache/
 /organizer-*.zip

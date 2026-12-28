@@ -14,8 +14,8 @@
     {% endif %}
     {% set picture = form.vars.data.Picture|default %}
     {% if picture %}
-        <a href="{{ asset('uploads/organizer-pictures/' ~ picture) }}" data-lightbox="{{ form.vars.data.Name }}">
-            <img data-photo-preview class="tray-photo mb-2" src="{{ asset('uploads/organizer-pictures/thumbnails/' ~ picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
+        <a href="{{ photo_path(form.vars.data, 'full') }}" data-lightbox="{{ form.vars.data.Name }}">
+            <img data-photo-preview class="tray-photo mb-2" src="{{ photo_path(form.vars.data) }}" alt="{{ 'Сегашна снимка'|trans }}">
         </a>
     {% endif %}
     {{ form_row(form.Picture, {label: picture ? 'Нова снимка (jpg или png)'|trans : 'Снимка (jpg или png)'|trans}) }}

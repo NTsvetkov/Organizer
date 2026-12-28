@@ -114,8 +114,6 @@
 'Промените са запазени.': 'The changes are saved.'
 'Пропусни отначало': 'Skip at the start'
 'Пропусни': 'Skip'
-'Първият потребител е създаден. Влез с новите данни.': 'The first user is created. Sign in with the new details.'
-'Първоначална настройка': 'Initial setup'
 'Размер': 'Size'
 'Разпъни или свий': 'Resize'
 'Ред': 'Row'
@@ -140,8 +138,6 @@
 'Снимай с камерата': 'Use the camera'
 'Снимай чекмеджето': 'Take a photo of the drawer'
 'Създай първия': 'Create the first one'
-'Създай първия потребител': 'Create the first user'
-'Създай първия потребител за семейния инвентар. След това нови потребители се добавят само от меню „Потребители“.': 'Create the first user for the family inventory. After that, new users are added only from the “Users” menu.'
 'Съвпада името или мястото': 'The name or place matches'
 'Съдържание': 'Contents'
 'Там няма достатъчно свободно място.': 'There is not enough free space there.'
@@ -163,7 +159,14 @@
 'вътре': 'inside'
 'празно': 'empty'
 
+'Още няма потребители. Създай първия от командния ред:': 'There are no users yet. Create the first one from the command line:'
+
 # Settings and backup
+'Базата в копието не е пълна.': 'The database in the copy is not complete.'
+'Базата от копието не може да се зареди.': 'The database from the copy can''t be loaded.'
+'Папката със снимките не може да се подмени. Провери дали не е отворена в друга програма.': 'The folder with the photos can''t be replaced. Check whether another program has it open.'
+'Потребителят на MySQL трябва да може да създава бази: копието се зарежда първо в отделна.': 'The MySQL user must be allowed to create databases: the copy is first loaded in a separate one.'
+'Таблиците в базата не могат да се подменят.': 'The tables in the database can''t be replaced.'
 'В PHP не е включено разширението zip.': 'The zip extension of PHP is not enabled.'
 'Във файла няма копие на базата.': 'The file has no copy of the database.'
 'Възстановяване от копие:': 'To restore from a copy:'

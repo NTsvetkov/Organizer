@@ -19,7 +19,7 @@
         {% for organizer in organizers %}
             <article class="admin-card">
                 {% if organizer.Picture %}
-                    <img class="admin-card-image" src="{{ asset('uploads/organizer-pictures/thumbnails/' ~ organizer.Picture) }}" alt="">
+                    <img class="admin-card-image" src="{{ photo_path(organizer) }}" alt="">
                 {% endif %}
                 <div class="admin-card-content">
                     <div>

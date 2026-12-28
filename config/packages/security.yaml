@@ -25,6 +25,10 @@ security:
                 enable_csrf: true
                 csrf_token_id: authenticate
                 use_referer: true
+            # Per address and email. From one address with any email: five times more.
+            login_throttling:
+                max_attempts: 5
+                interval: '5 minutes'
             logout:
                 path: app_logout
                 target: login
@@ -40,7 +44,6 @@ security:
     # Easy way to control access for large sections of your site
     # Note: Only the *first* access control that matches will be used
     access_control:
-        - { path: ^/setup$, roles: PUBLIC_ACCESS }
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/, roles: ROLE_USER }
 

@@ -29,7 +29,7 @@ final class RestoreBackupCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $file = (string) $input->getArgument('file');
 
-        $io->warning('Всичко в базата ще се замени с копието ' . basename($file) . '.');
+        $io->warning('Базата и всички снимки ще се заменят с копието ' . basename($file) . '.');
         if (!$io->confirm('Да продължа ли?', false)) {
             return Command::SUCCESS;
         }
@@ -37,7 +37,7 @@ final class RestoreBackupCommand extends Command
         try {
             $safetyCopy = $this->backupManager->restore($file);
         } catch (BackupException $exception) {
-            $io->error($exception->getMessage());
+            $io->error($exception->getMessage() . ' Нищо не е променено.');
 
             return Command::FAILURE;
         }

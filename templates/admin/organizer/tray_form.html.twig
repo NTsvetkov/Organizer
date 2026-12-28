@@ -16,8 +16,8 @@
                 {{ form_errors(form) }}
                 {{ form_row(form.Content, {attr: {rows: 4, autofocus: true}}) }}
                 {% if tray.Picture %}
-                    <a href="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
-                        <img data-photo-preview class="tray-photo mb-2" src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
+                    <a href="{{ photo_path(tray, 'full') }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
+                        <img data-photo-preview class="tray-photo mb-2" src="{{ photo_path(tray) }}" alt="{{ 'Сегашна снимка'|trans }}">
                     </a>
                 {% endif %}
                 {{ form_row(form.Picture, {label: tray.Picture ? 'Нова снимка (jpg или png)'|trans : 'Снимка (jpg или png)'|trans}) }}

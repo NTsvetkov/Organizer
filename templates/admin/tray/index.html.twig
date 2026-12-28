@@ -11,7 +11,7 @@
         <div class="admin-card-list">
         {% for tray in trays %}
             <article class="admin-card">
-                {% if tray.Picture %}<img class="admin-card-image" src="{{ asset('/uploads/tray-pictures/thumbnails/') ~ tray.Picture }}" alt="">{% endif %}
+                {% if tray.Picture %}<img class="admin-card-image" src="{{ photo_path(tray) }}" alt="">{% endif %}
                 <div class="admin-card-content">
                     <div><h2>{{ tray.Content ?: 'Неописано чекмедже'|trans }}</h2><p>{{ 'Ред'|trans }} {{ tray.Row }}, {{ 'Колона'|trans|lower }} {{ tray.Pillar }}</p></div>
                     <div class="action-list">

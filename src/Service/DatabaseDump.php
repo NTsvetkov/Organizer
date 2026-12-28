@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception as DBALException;
 
 /**
  * Writes the whole MySQL database to an SQL file and reads it back, without needing the mysqldump program.
@@ -44,36 +45,100 @@ final class DatabaseDump
 
     /**
      * Replaces everything in the database with the content of the file.
+     *
+     * The file is loaded in a new database first. Its tables then take the place of the present ones in one step, which
+     * MySQL does completely or not at all.
+     *
+     * @param \Closure(): void $whenLoaded Called right before that step. It can still stop it with an exception.
      */
-    public function import(string $path): void
+    public function import(string $path, \Closure $whenLoaded): void
     {
         $sql = file_get_contents($path);
         if (false === $sql || !str_contains($sql, 'CREATE TABLE')) {
             throw new BackupException('Във файла няма копие на базата.');
         }
 
-        $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS=0');
+        $current = (string) $this->connection->fetchOne('SELECT DATABASE()');
+        $suffix = bin2hex(random_bytes(4));
+        $loaded = mb_substr($current, 0, 40) . '_new_' . $suffix;
+        $replaced = mb_substr($current, 0, 40) . '_old_' . $suffix;
+        $created = [];
         try {
-            // Also the tables that are newer than the copy, so its migrations can add them again.
-            foreach ($this->tables() as $table) {
-                $this->connection->executeStatement('DROP TABLE ' . $this->quoteName($table));
+            try {
+                foreach ([$loaded, $replaced] as $database) {
+                    $this->connection->executeStatement('CREATE DATABASE ' . $this->quoteName($database));
+                    $created[] = $database;
+                }
+            } catch (DBALException $exception) {
+                throw new BackupException('Потребителят на MySQL трябва да може да създава бази: копието се зарежда първо в отделна.', 0, $exception);
             }
+
+            $this->load($sql, $loaded);
+            $this->connection->executeStatement('USE ' . $this->quoteName($current));
+            $whenLoaded();
+            $this->switchTables($current, $loaded, $replaced);
+        } finally {
+            $this->connection->executeStatement('USE ' . $this->quoteName($current));
+            $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS=1');
+            foreach ($created as $database) {
+                $this->connection->executeStatement('DROP DATABASE ' . $this->quoteName($database));
+            }
+        }
+    }
+
+    private function load(string $sql, string $database): void
+    {
+        try {
+            $this->connection->executeStatement('USE ' . $this->quoteName($database));
             foreach (explode(self::STATEMENT_END, $sql) as $statement) {
                 if ('' !== trim($statement)) {
                     $this->connection->executeStatement($statement);
                 }
             }
-        } finally {
-            $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS=1');
+            $tables = $this->tables();
+        } catch (DBALException $exception) {
+            throw new BackupException('Базата от копието не може да се зареди.', 0, $exception);
+        }
+
+        if ([] !== array_diff(['organizer', 'tray', 'user'], $tables)) {
+            throw new BackupException('Базата в копието не е пълна.');
+        }
+    }
+
+    /**
+     * Also moves away the tables that are newer than the copy, so its migrations can add them again.
+     */
+    private function switchTables(string $current, string $loaded, string $replaced): void
+    {
+        $moves = [];
+        foreach ([[$current, $replaced], [$loaded, $current]] as [$from, $to]) {
+            foreach ($this->tables($from) as $table) {
+                $moves[] = sprintf(
+                    '%s.%s TO %s.%s',
+                    $this->quoteName($from),
+                    $this->quoteName($table),
+                    $this->quoteName($to),
+                    $this->quoteName($table),
+                );
+            }
+        }
+
+        try {
+            $this->connection->executeStatement('SET FOREIGN_KEY_CHECKS=0');
+            $this->connection->executeStatement('RENAME TABLE ' . implode(', ', $moves));
+        } catch (DBALException $exception) {
+            throw new BackupException('Таблиците в базата не могат да се подменят.', 0, $exception);
         }
     }
 
     /**
      * @return list<string>
      */
-    private function tables(): array
+    private function tables(?string $database = null): array
     {
-        return $this->connection->fetchFirstColumn("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
+        $from = null === $database ? '' : ' FROM ' . $this->quoteName($database);
+
+        return $this->connection->fetchFirstColumn('SHOW FULL TABLES' . $from . " WHERE Table_type = 'BASE TABLE'");
     }
 
     /**

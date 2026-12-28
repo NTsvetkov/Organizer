@@ -6,6 +6,14 @@
 
 A small web app for finding things at home. You describe your drawer organizers and boxes once, with photos, and later search for what is inside and where it is kept.
 
+![An organizer with its drawers](docs/screenshots/en-organizer.jpg)
+
+![On the phone: search, a drawer, describing drawers one by one](docs/screenshots/en-phone.jpg)
+
+| Everything by place | Editing a drawer, dark theme |
+| --- | --- |
+| ![Everything by place](docs/screenshots/en-home.jpg) | ![Editing a drawer, dark theme](docs/screenshots/en-edit.jpg) |
+
 ### What it does
 
 - **Organizers and boxes.** An organizer is a grid of drawers with addresses such as `B3`. A drawer can take up several cells, and you can drag it to move or resize it. A box has contents but no drawers.
@@ -85,6 +93,14 @@ Set `APP_ENV=dev` in `.env`. Run the tests with `php bin/phpunit`. Built with Sy
 ## Български
 
 Малко уеб приложение за намиране на неща вкъщи. Описваш веднъж органайзърите с чекмеджета и кутиите си, със снимки, а после търсиш какво има вътре и къде се намира.
+
+![Органайзър с чекмеджетата му](docs/screenshots/bg-organizer.jpg)
+
+![На телефона: търсене, чекмедже, описване подред](docs/screenshots/bg-phone.jpg)
+
+| Всичко по места | Редакция на чекмедже, тъмна тема |
+| --- | --- |
+| ![Всичко по места](docs/screenshots/bg-home.jpg) | ![Редакция на чекмедже, тъмна тема](docs/screenshots/bg-edit.jpg) |
 
 ### Какво прави
 

@@ -1,0 +1,155 @@
+# Organizer
+
+[English](#english) | [Български](#български)
+
+## English
+
+A small web app for finding things at home. You describe your drawer organizers and boxes once, with photos, and later search for what is inside and where it is kept.
+
+### What it does
+
+- **Organizers and boxes.** An organizer is a grid of drawers with addresses such as `B3`. A drawer can take up several cells, and you can drag it to move or resize it. A box has contents but no drawers.
+- **Places.** Rooms, cabinets and shelves, one inside another.
+- **Search** in names, contents and places. It does not matter whether you type `M3` with Latin or Cyrillic letters.
+- **Photos** from the phone camera. You can photograph all drawers in a row first and describe them later.
+- **QR labels** for drawers and boxes, on an A4 sheet.
+- **Backup** of the database and all photos in one zip file.
+- Bulgarian and English interface, light and dark theme.
+
+It is made for one household. Everyone who has an account can see and change everything.
+
+### Requirements
+
+- PHP 8.2 or newer with the extensions `pdo_mysql`, `gd`, `exif`, `intl`, `mbstring` and `zip`
+- MySQL 8
+- [Composer](https://getcomposer.org/)
+
+### Installation
+
+1. Get the code:
+
+   ```
+   git clone https://github.com/NTsvetkov/Organizer.git
+   cd Organizer
+   ```
+
+2. Copy `.env.example` to `.env` and fill in `APP_SECRET` and `DATABASE_URL`.
+
+3. Install the packages and create the database:
+
+   ```
+   composer install
+   php bin/console doctrine:database:create --if-not-exists
+   php bin/console doctrine:migrations:migrate
+   ```
+
+4. Point your web server to the `public` folder. For a quick try, PHP's own server is enough:
+
+   ```
+   php -S localhost:8000 -t public
+   ```
+
+5. Open the site. The first visit asks you to create the first user.
+
+Photos can be up to 10 MB, so set `upload_max_filesize` and `post_max_size` in `php.ini` to at least that. The web server needs write access to `var` and `public/uploads`.
+
+### Backup
+
+"Settings" in the menu has a button that downloads a copy. The same from the command line:
+
+```
+php bin/console app:backup /path/to/folder
+php bin/console app:backup /path/to/copy.zip
+php bin/console app:backup:restore /path/to/copy.zip
+```
+
+A folder gets a new file with the date in its name, while an existing zip file is replaced. Without a path, the copy goes to the current folder. Run the command from cron or Task Scheduler for automatic copies.
+
+Restoring replaces the present data. A copy of it is saved in `var` first. The backup holds the users with their hashed passwords, so keep it private.
+
+### Other commands
+
+```
+php bin/console app:user:reset-password       # set a new password for a user
+php bin/console app:generate-thumbnails       # create missing photo thumbnails
+```
+
+### Development
+
+Set `APP_ENV=dev` in `.env`. Run the tests with `php bin/phpunit`. Built with Symfony 7.4, Doctrine and Bootstrap 5.3.
+
+## Български
+
+Малко уеб приложение за намиране на неща вкъщи. Описваш веднъж органайзърите с чекмеджета и кутиите си, със снимки, а после търсиш какво има вътре и къде се намира.
+
+### Какво прави
+
+- **Органайзъри и кутии.** Органайзърът е мрежа от чекмеджета с адреси като `B3`. Едно чекмедже може да заема няколко клетки и се мести и разпъва с влачене. Кутията има съдържание, но няма чекмеджета.
+- **Места.** Стаи, шкафове и рафтове, едно в друго.
+- **Търсене** в имената, съдържанието и местата. Няма значение дали ще напишеш `M3` на латиница или на кирилица.
+- **Снимки** направо от камерата на телефона. Може първо да снимаш всички чекмеджета подред, а после да ги опишеш.
+- **QR етикети** за чекмеджета и кутии, на лист A4.
+- **Резервно копие** на базата и всички снимки в един zip файл.
+- Български и английски език, светла и тъмна тема.
+
+Направено е за едно домакинство. Всеки, който има потребител, вижда и променя всичко.
+
+### Изисквания
+
+- PHP 8.2 или по-нова версия с разширенията `pdo_mysql`, `gd`, `exif`, `intl`, `mbstring` и `zip`
+- MySQL 8
+- [Composer](https://getcomposer.org/)
+
+### Инсталиране
+
+1. Свали кода:
+
+   ```
+   git clone https://github.com/NTsvetkov/Organizer.git
+   cd Organizer
+   ```
+
+2. Копирай `.env.example` като `.env` и попълни `APP_SECRET` и `DATABASE_URL`.
+
+3. Инсталирай пакетите и създай базата:
+
+   ```
+   composer install
+   php bin/console doctrine:database:create --if-not-exists
+   php bin/console doctrine:migrations:migrate
+   ```
+
+4. Насочи уеб сървъра към папката `public`. За бърза проба стига и вграденият сървър на PHP:
+
+   ```
+   php -S localhost:8000 -t public
+   ```
+
+5. Отвори сайта. При първото отваряне ще поиска да създадеш първия потребител.
+
+Снимките може да са до 10 MB, затова `upload_max_filesize` и `post_max_size` в `php.ini` трябва да са поне толкова. Уеб сървърът трябва да може да пише в `var` и `public/uploads`.
+
+### Резервно копие
+
+В „Настройки“ от менюто има бутон, който сваля копие. Същото от командния ред:
+
+```
+php bin/console app:backup /път/до/папка
+php bin/console app:backup /път/до/копие.zip
+php bin/console app:backup:restore /път/до/копие.zip
+```
+
+В папка се създава нов файл с дата в името, а съществуващ zip файл се заменя. Без път копието отива в текущата папка. За автоматични копия пусни командата от cron или Task Scheduler.
+
+Възстановяването заменя сегашните данни. Преди това тяхно копие се записва в `var`. В копието са и потребителите с хешираните им пароли, затова не го споделяй.
+
+### Други команди
+
+```
+php bin/console app:user:reset-password       # нова парола за потребител
+php bin/console app:generate-thumbnails       # създава липсващите миниатюри
+```
+
+### Разработка
+
+Сложи `APP_ENV=dev` в `.env`. Тестовете се пускат с `php bin/phpunit`. Използва Symfony 7.4, Doctrine и Bootstrap 5.3.

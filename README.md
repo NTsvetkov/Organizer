@@ -78,6 +78,10 @@ php bin/console app:generate-thumbnails       # create missing photo thumbnails
 
 Set `APP_ENV=dev` in `.env`. Run the tests with `php bin/phpunit`. Built with Symfony 7.4, Doctrine and Bootstrap 5.3.
 
+### License
+
+[MIT](LICENSE)
+
 ## Български
 
 Малко уеб приложение за намиране на неща вкъщи. Описваш веднъж органайзърите с чекмеджета и кутиите си, със снимки, а после търсиш какво има вътре и къде се намира.
@@ -153,3 +157,7 @@ php bin/console app:generate-thumbnails       # създава липсващи�
 ### Разработка
 
 Сложи `APP_ENV=dev` в `.env`. Тестовете се пускат с `php bin/phpunit`. Използва Symfony 7.4, Doctrine и Bootstrap 5.3.
+
+### Лиценз
+
+[MIT](LICENSE)

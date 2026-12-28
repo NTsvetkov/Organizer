@@ -6,42 +6,16 @@
     <main class="admin-form-page py-4">
         <h1>{{ 'Настройки'|trans }}</h1>
         <h2 class="place-heading">{{ 'Резервно копие'|trans }}</h2>
-        <p class="text-muted">{{ 'Един zip файл с базата и всички снимки. Най-сигурно е на друг диск или в папка, която се качва в облака.'|trans }}</p>
-        {% if backupError %}
-            <div class="alert alert-danger">{{ 'Последното копие не успя.'|trans }} {{ backupError|trans }}</div>
-        {% endif %}
+        <p class="text-muted">{{ 'Един zip файл с базата и всички снимки. Пази го на друг диск или в облака.'|trans }}</p>
+        <form method="post" action="{{ path('admin_settings_backup') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('backup') }}">
+            <button class="btn btn-primary">{{ 'Направи копие сега'|trans }}</button>
+        </form>
 
-        {{ form_start(form, {action: path('admin_settings'), attr: {class: 'app-form'}}) }}
-            {{ form_errors(form) }}
-            {{ form_row(form.backup_folder) }}
-            <p><a class="btn btn-outline-primary" href="{{ path('admin_settings_folders', {path: form.backup_folder.vars.value}) }}">{{ 'Избери папка'|trans }}</a></p>
-            <div class="tray-layout-grid">
-                {{ form_row(form.backup_every_days) }}
-                {{ form_row(form.backup_keep) }}
-            </div>
-            <p class="form-text">{{ 'Автоматичното копие се прави, когато някой отвори сайта. Най-старите копия над този брой се изтриват.'|trans }}</p>
-            <button class="btn btn-primary">{{ 'Запази'|trans }}</button>
-        {{ form_end(form) }}
-
-        {% if folder %}
-            <h2 class="place-heading">{{ 'Копия'|trans }}</h2>
-            <form method="post" action="{{ path('admin_backup_create') }}" class="mb-3">
-                <input type="hidden" name="_token" value="{{ csrf_token('backup') }}">
-                <button class="btn btn-outline-primary">{{ 'Направи копие сега'|trans }}</button>
-            </form>
-            {% if backups %}
-                <ul class="place-list">
-                    {% for backup in backups %}
-                        <li style="--depth: 0;">
-                            <span>{{ backup.time|date('d.m.Y H:i', timezone) }} <small class="text-muted">{{ (backup.size / 1048576)|round(1, 'ceil') }} MB</small></span>
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_backup_download', {name: backup.name}) }}">{{ 'Изтегли'|trans }}</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-                <p class="form-text">{{ 'Възстановяване, от папката на проекта:'|trans }} <code>php bin/console app:backup:restore "{{ backups[0].path }}"</code></p>
-            {% else %}
-                <p class="alert alert-info mb-0">{{ 'Още няма копия в тази папка.'|trans }}</p>
-            {% endif %}
-        {% endif %}
+        <h2 class="place-heading">{{ 'От командния ред'|trans }}</h2>
+        <p class="mb-1">{{ 'Копие в папка по избор, например за автоматично копие всяка нощ:'|trans }}</p>
+        <p><code>php bin/console app:backup "D:\Backup"</code></p>
+        <p class="mb-1">{{ 'Възстановяване от копие:'|trans }}</p>
+        <p><code>php bin/console app:backup:restore "D:\Backup\organizer.zip"</code></p>
     </main>
 {% endblock %}

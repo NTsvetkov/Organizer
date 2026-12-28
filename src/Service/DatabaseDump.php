@@ -21,7 +21,7 @@ final class DatabaseDump
     {
         $file = fopen($path, 'wb');
         if (false === $file) {
-            throw new BackupException('Копието не може да се запише в избраната папка.');
+            throw new BackupException('Копието не може да се запише. Провери папката и дали има свободно място на диска.');
         }
 
         try {
@@ -115,7 +115,7 @@ final class DatabaseDump
     {
         $line = $statement . self::STATEMENT_END;
         if (fwrite($file, $line) !== strlen($line)) {
-            throw new BackupException('Копието не може да се запише. Провери дали има свободно място на диска.');
+            throw new BackupException('Копието не може да се запише. Провери папката и дали има свободно място на диска.');
         }
     }
 }

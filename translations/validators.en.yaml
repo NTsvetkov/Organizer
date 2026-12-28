@@ -6,6 +6,3 @@
 'Тези чекмеджета остават извън новия размер: {{ trays }}. Първо ги премести или изтрий.': 'These drawers don''t fit the new size: {{ trays }}. Move or delete them first.'
 'Чекмеджето се застъпва с друго чекмедже в този органайзър.': 'The drawer overlaps another drawer in this organizer.'
 'Чекмеджето трябва да е изцяло в рамките на органайзъра.': 'The drawer must fit entirely inside the organizer.'
-'Копието не може да се запише в избраната папка.': 'The copy can''t be written to the chosen folder.'
-'Папката за копията не съществува или дискът не е свързан.': 'The folder for the copies does not exist, or its drive is not connected.'
-'Тази папка се вижда през сайта. Избери друга.': 'This folder can be seen through the site. Choose another one.'

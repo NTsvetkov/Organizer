@@ -5,17 +5,14 @@ namespace App\Service;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Keeps dated zip files with the database and all photos in the folder chosen in the settings.
+ * Puts the database and all photos in one zip file, and brings them back from it.
  */
 final class BackupManager
 {
-    private const NAME_PATTERN = '/^organizer-\d{4}-\d{2}-\d{2}-\d{6}\.zip$/';
     private const DATABASE_ENTRY = 'database.sql';
     private const PHOTOS_ENTRY = 'uploads/';
-    private const RETRY_AFTER_SECONDS = 3600;
 
     public function __construct(
-        private readonly Settings $settings,
         private readonly DatabaseDump $databaseDump,
         #[Autowire('%kernel.project_dir%/public')]
         private readonly string $publicDirectory,
@@ -26,91 +23,40 @@ final class BackupManager
     ) {
     }
 
-    /**
-     * Makes a new copy in the chosen folder, deletes the oldest ones over the limit, and returns the file name.
-     */
-    public function create(): string
+    /** The name of a copy made now, for example "organizer-2026-12-28-173000.zip". */
+    public function newName(): string
     {
-        $folder = $this->settings->get(Settings::BACKUP_FOLDER);
-        if ('' === $folder) {
-            throw new BackupException('Първо избери папка за копията.');
-        }
-
-        try {
-            $this->assertUsableFolder($folder);
-            $name = $this->createIn($folder);
-        } catch (BackupException $exception) {
-            $this->settings->set([
-                Settings::BACKUP_ERROR => $exception->getMessage(),
-                Settings::BACKUP_FAILED_AT => (string) time(),
-            ]);
-
-            throw $exception;
-        }
-
-        $this->settings->set([Settings::BACKUP_ERROR => '', Settings::BACKUP_FAILED_AT => '0']);
-        foreach (array_slice($this->all(), max(1, (int) $this->settings->get(Settings::BACKUP_KEEP))) as $old) {
-            @unlink($old['path']);
-        }
-
-        return $name;
-    }
-
-    /** Whether it is time for the next automatic copy. */
-    public function isDue(): bool
-    {
-        $days = (int) $this->settings->get(Settings::BACKUP_EVERY_DAYS);
-        if ($days < 1 || '' === $this->settings->get(Settings::BACKUP_FOLDER)) {
-            return false;
-        }
-        if (time() - (int) $this->settings->get(Settings::BACKUP_FAILED_AT) < self::RETRY_AFTER_SECONDS) {
-            return false;
-        }
-
-        $last = $this->all()[0] ?? null;
-
-        return null === $last || time() - $last['time'] >= $days * 86400;
+        return sprintf('organizer-%s.zip', (new \DateTimeImmutable('now', new \DateTimeZone($this->timezone)))->format('Y-m-d-His'));
     }
 
     /**
-     * @return list<array{name: string, path: string, time: int, size: int}> Newest first
+     * Makes a copy in a folder, under a new name, or in the given zip file. Returns its path.
      */
-    public function all(): array
+    public function save(string $path): string
     {
-        $folder = $this->settings->get(Settings::BACKUP_FOLDER);
-        $names = '' === $folder || !is_dir($folder) ? [] : (@scandir($folder, SCANDIR_SORT_DESCENDING) ?: []);
-
-        $backups = [];
-        foreach (preg_grep(self::NAME_PATTERN, $names) as $name) {
-            $path = $folder . DIRECTORY_SEPARATOR . $name;
-            $time = \DateTimeImmutable::createFromFormat('Y-m-d-His', substr($name, 10, 17), new \DateTimeZone($this->timezone));
-            $backups[] = ['name' => $name, 'path' => $path, 'time' => $time->getTimestamp(), 'size' => (int) @filesize($path)];
+        $target = is_dir($path) ? rtrim($path, '/\\') . DIRECTORY_SEPARATOR . $this->newName() : $path;
+        if (!is_dir(dirname($target)) || !str_ends_with(strtolower($target), '.zip')) {
+            throw new BackupException('Папката за копието не съществува.');
         }
-
-        return $backups;
-    }
-
-    /** The full path of a copy from the list, or null when there is no such copy. */
-    public function find(string $name): ?string
-    {
-        return array_column($this->all(), 'path', 'name')[$name] ?? null;
-    }
-
-    public function assertUsableFolder(string $folder): void
-    {
-        if (!is_dir($folder)) {
-            throw new BackupException('Папката за копията не съществува или дискът не е свързан.');
-        }
-        if ($this->isInside($folder, $this->publicDirectory)) {
+        if ($this->isInside(dirname($target), $this->publicDirectory)) {
             throw new BackupException('Тази папка се вижда през сайта. Избери друга.');
         }
 
-        // is_writable() is not reliable on Windows and on network drives.
-        $probe = $folder . DIRECTORY_SEPARATOR . 'organizer-' . bin2hex(random_bytes(6)) . '.tmp';
-        if (false === @file_put_contents($probe, 'test')) {
-            throw new BackupException('Копието не може да се запише в избраната папка.');
+        $localFile = $this->build();
+        // Under another name until it is whole, so a broken copy never looks like a good one.
+        $unfinished = $target . '.part';
+        try {
+            if (!@copy($localFile, $unfinished) || hash_file('xxh128', $localFile) !== @hash_file('xxh128', $unfinished)) {
+                throw new BackupException('Копието не може да се запише. Провери папката и дали има свободно място на диска.');
+            }
+            if (!@rename($unfinished, $target)) {
+                throw new BackupException('Копието не може да се запише. Провери папката и дали има свободно място на диска.');
+            }
+        } finally {
+            $this->remove($localFile, $unfinished);
         }
-        unlink($probe);
+
+        return $target;
     }
 
     /**
@@ -118,7 +64,7 @@ final class BackupManager
      */
     public function restore(string $path): string
     {
-        // Read from the project folder: zip files in folders with Cyrillic names do not open on every Windows.
+        // Read from the project folder for the same reason as in build().
         $localFile = $this->temporaryFile('zip');
         $databaseFile = $this->temporaryFile('sql');
         $zip = null;
@@ -129,7 +75,7 @@ final class BackupManager
             $zip = $this->open($localFile);
             // First everything that can fail without touching the present data.
             $this->extract($zip, self::DATABASE_ENTRY, $databaseFile);
-            $safetyCopy = $this->varDirectory . DIRECTORY_SEPARATOR . $this->createIn($this->varDirectory);
+            $safetyCopy = $this->save($this->varDirectory);
 
             $this->databaseDump->import($databaseFile);
             for ($index = 0; $index < $zip->numFiles; ++$index) {
@@ -145,37 +91,31 @@ final class BackupManager
             }
         } finally {
             $zip?->close();
-            @unlink($databaseFile);
-            @unlink($localFile);
+            $this->remove($databaseFile, $localFile);
         }
 
         return $safetyCopy;
     }
 
-    private function createIn(string $folder): string
+    /**
+     * Makes a copy in the project folder, where zip files always open: on Windows a folder with a Cyrillic name can
+     * be a problem. Returns the path of the file, which the caller has to delete.
+     */
+    public function build(): string
     {
         if (!class_exists(\ZipArchive::class)) {
             throw new BackupException('В PHP не е включено разширението zip.');
         }
-        // A second copy at the same moment would only repeat the work.
-        $lock = fopen($this->varDirectory . '/backup.lock', 'c');
-        if (false === $lock || !flock($lock, LOCK_EX | LOCK_NB)) {
-            throw new BackupException('В момента вече се прави копие.');
-        }
 
         set_time_limit(0);
-        $name = sprintf('organizer-%s.zip', (new \DateTimeImmutable('now', new \DateTimeZone($this->timezone)))->format('Y-m-d-His'));
-        $target = $folder . DIRECTORY_SEPARATOR . $name;
-        // Under another name until it is whole, so a broken copy never looks like a good one.
-        $unfinished = $target . '.part';
-        // Built in the project folder for the same reason as in restore(), and then copied.
-        $localFile = $this->temporaryFile('zip');
+        $this->removeForgottenFiles();
+        $zipFile = $this->temporaryFile('zip');
         $databaseFile = $this->temporaryFile('sql');
         try {
             $this->databaseDump->export($databaseFile);
 
             $zip = new \ZipArchive();
-            $isWritten = true === $zip->open($localFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE)
+            $isWritten = true === $zip->open($zipFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE)
                 && $zip->addFile($databaseFile, self::DATABASE_ENTRY);
             foreach ($isWritten ? $this->photos() : [] as $entry => $path) {
                 $isWritten = $isWritten && $zip->addFile($path, $entry);
@@ -183,27 +123,18 @@ final class BackupManager
                 $zip->setCompressionName($entry, \ZipArchive::CM_STORE);
             }
             if (!$isWritten || !@$zip->close()) {
-                throw new BackupException('Копието не може да се запише. Провери дали има свободно място на диска.');
+                throw new BackupException('Копието не може да се запише. Провери папката и дали има свободно място на диска.');
             }
+            $this->open($zipFile)->close();
+        } catch (\Throwable $exception) {
+            $this->remove($zipFile);
 
-            $this->open($localFile)->close();
-            if (!@copy($localFile, $unfinished) || hash_file('xxh128', $localFile) !== @hash_file('xxh128', $unfinished)) {
-                throw new BackupException('Копието не може да се запише. Провери дали има свободно място на диска.');
-            }
-            if (!@rename($unfinished, $target)) {
-                throw new BackupException('Копието не може да се запише в избраната папка.');
-            }
+            throw $exception;
         } finally {
-            foreach ([$databaseFile, $localFile, $unfinished] as $leftover) {
-                if (is_file($leftover)) {
-                    @unlink($leftover);
-                }
-            }
-            flock($lock, LOCK_UN);
-            fclose($lock);
+            $this->remove($databaseFile);
         }
 
-        return $name;
+        return $zipFile;
     }
 
     /**
@@ -243,6 +174,25 @@ final class BackupManager
         }
         fclose($file);
         fclose($source);
+    }
+
+    private function remove(string ...$files): void
+    {
+        foreach ($files as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+    }
+
+    /** A download that was interrupted can leave its file behind. */
+    private function removeForgottenFiles(): void
+    {
+        foreach (glob($this->varDirectory . '/backup-*.{zip,sql}', GLOB_BRACE) ?: [] as $file) {
+            if (time() - (int) @filemtime($file) > 86400) {
+                $this->remove($file);
+            }
+        }
     }
 
     private function temporaryFile(string $extension): string

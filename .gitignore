@@ -24,5 +24,7 @@
 /public/uploads/tray-pictures/*
 /.codex-worktrees/
 /.composer-cache/
+/organizer-*.zip
+/organizer-*.zip.part
 # end line
 /backup/

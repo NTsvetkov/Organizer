@@ -4,9 +4,6 @@
 
 {% block body %}
     <main class="dashboard py-4">
-        {% if backupError %}
-            <div class="alert alert-danger">{{ 'Последното резервно копие не успя.'|trans }} <a class="alert-link" href="{{ path('admin_settings') }}">{{ 'Виж настройките'|trans }}</a></div>
-        {% endif %}
         <div class="dashboard-heading">
             <div>
                 <p class="eyebrow">{{ 'Моят инвентар'|trans }}</p>

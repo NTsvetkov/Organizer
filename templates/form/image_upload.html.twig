@@ -1,0 +1,9 @@
+{% use 'bootstrap_5_layout.html.twig' %}
+
+{# The button shows on touch screens only. Some phones offer just saved photos for a file field. #}
+{% block image_upload_widget -%}
+    {{ block('form_widget_simple') }}
+    {% if camera_button ?? true %}
+        <button type="button" class="btn btn-outline-primary camera-button" data-take-photo="{{ id }}">{{ 'Снимай с камерата'|trans }}</button>
+    {% endif %}
+{%- endblock %}

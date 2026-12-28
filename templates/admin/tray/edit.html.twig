@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Редакция на чекмедже'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('admin_tray_index') }}">← {{ 'Всички чекмеджета'|trans }}</a></p>
+        <h1>{{ 'Редакция на чекмедже'|trans }}</h1>
+        {% if tray.Picture %}
+            <a href="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" data-lightbox="{{ tray.address }}">
+                <img data-photo-preview class="tray-photo mb-3" src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
+            </a>
+        {% endif %}
+        {{ include('admin/tray/_form.html.twig', {button_label: 'Запази'|trans}) }}
+        <div class="action-list mt-3">{{ include('admin/tray/_delete_form.html.twig') }}</div>
+    </main>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Органайзъри'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <div class="page-heading">
+            <div>
+                <h1>{{ 'Органайзъри'|trans }}</h1>
+                <p>{{ 'Управлявай органайзърите, чекмеджетата и кутиите.'|trans }}</p>
+            </div>
+            <div class="action-list">
+                <a href="{{ path('admin_label_index') }}" class="btn btn-outline-secondary">{{ 'Етикети за печат'|trans }}</a>
+                <a href="{{ path('admin_organizer_new') }}" class="btn btn-primary">{{ 'Добави'|trans }}</a>
+            </div>
+        </div>
+
+        <div class="admin-card-list">
+        {% for organizer in organizers %}
+            <article class="admin-card">
+                {% if organizer.Picture %}
+                    <img class="admin-card-image" src="{{ asset('uploads/organizer-pictures/thumbnails/' ~ organizer.Picture) }}" alt="">
+                {% endif %}
+                <div class="admin-card-content">
+                    <div>
+                        <h2>{{ organizer.Name }}</h2>
+                        <p>{{ include('organizer/_summary.html.twig', {organizer: organizer}) }}</p>
+                        {% if organizer.place %}<p>{{ organizer.place.path }}</p>{% endif %}
+                    </div>
+                    <div class="action-list">
+                        <a href="{{ path('admin_organizer_show', {'id': organizer.id}) }}" class="btn btn-outline-secondary">{{ 'Преглед'|trans }}</a>
+                        <a href="{{ path('admin_organizer_edit', {'id': organizer.id}) }}" class="btn btn-outline-primary">{{ 'Редактирай'|trans }}</a>
+                        {% if not organizer.container %}
+                        <a href="{{ path('organizer_show', {'id': organizer.id, 'edit': 1}) }}" class="btn btn-primary">
+                            {{ 'Чекмеджета'|trans }}
+                        </a>
+                        {% endif %}
+                        <a href="{{ path('admin_organizer_qr_label', {'id': organizer.id}) }}" class="btn btn-outline-secondary">{{ 'QR етикет'|trans }}</a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <p class="alert alert-info mb-0">{{ 'Няма добавени органайзъри.'|trans }}</p>
+        {% endfor %}
+        </div>
+    </main>
+{% endblock %}

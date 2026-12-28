@@ -1,0 +1,31 @@
+{{ form_start(form, {attr: {class: 'app-form', 'data-organizer-form': ''}}) }}
+    {{ form_errors(form) }}
+    {% if form.container is defined %}{{ form_row(form.container) }}{% endif %}
+    {{ form_row(form.Name) }}
+    {{ form_row(form.place, {help: 'Новите места се добавят от меню „Места“.'|trans}) }}
+    {% if form.numRows is defined %}
+        <div class="tray-layout-grid" data-only-for="grid">
+            {{ form_row(form.numRows) }}
+            {{ form_row(form.numColumns) }}
+        </div>
+    {% endif %}
+    {% if form.content is defined %}
+        <div data-only-for="container">{{ form_row(form.content) }}</div>
+    {% endif %}
+    {% set picture = form.vars.data.Picture|default %}
+    {% if picture %}
+        <a href="{{ asset('uploads/organizer-pictures/' ~ picture) }}" data-lightbox="{{ form.vars.data.Name }}">
+            <img data-photo-preview class="tray-photo mb-2" src="{{ asset('uploads/organizer-pictures/thumbnails/' ~ picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
+        </a>
+    {% endif %}
+    {{ form_row(form.Picture, {label: picture ? 'Нова снимка (jpg или png)'|trans : 'Снимка (jpg или png)'|trans}) }}
+    <div class="action-list">
+        <button class="btn btn-primary">{{ button_label|default('Запази'|trans) }}</button>
+        {% if form.container is defined %}
+            <button class="btn btn-outline-primary" name="next" value="1">{{ 'Добави и още един'|trans }}</button>
+        {% endif %}
+    </div>
+{{ form_end(form) }}
+{% if form.container is defined %}
+    <script src="{{ asset('js/organizer-form.js') }}" defer></script>
+{% endif %}

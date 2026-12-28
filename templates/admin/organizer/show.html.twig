@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ organizer.Name }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <p><a href="{{ path('admin_organizer_index') }}">← {{ 'Органайзъри'|trans }}</a></p>
+        <div class="page-heading">
+            <div>
+                <h1>{{ organizer.Name }}</h1>
+                <p>{{ 'Органайзър'|trans }} #{{ organizer.id }}</p>
+            </div>
+        </div>
+        <dl class="admin-details">
+            <div><dt>{{ 'Чекмеджета'|trans }}</dt><dd>{{ organizer.trays|length }}</dd></div>
+            <div><dt>{{ 'Редове'|trans }}</dt><dd>{{ organizer.numRows }}</dd></div>
+            <div><dt>{{ 'Колони'|trans }}</dt><dd>{{ organizer.numColumns }}</dd></div>
+        </dl>
+        <div class="action-list">
+            {% if not organizer.container %}
+            <a href="{{ path('organizer_show', {'id': organizer.id, 'edit': 1}) }}" class="btn btn-primary">{{ 'Чекмеджета'|trans }}</a>
+            {% endif %}
+            <a href="{{ path('admin_organizer_qr_label', {'id': organizer.id}) }}" class="btn btn-outline-secondary">{{ 'QR етикет'|trans }}</a>
+            <a href="{{ path('admin_organizer_edit', {'id': organizer.id}) }}" class="btn btn-outline-primary">{{ 'Редактирай'|trans }}</a>
+            {{ include('admin/organizer/_delete_form.html.twig') }}
+        </div>
+    </main>
+{% endblock %}

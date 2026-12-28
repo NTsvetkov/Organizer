@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Редакция на %name%'|trans({'%name%': organizer.Name}) }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('organizer_show', {id: organizer.id}) }}">← {{ organizer.Name }}</a></p>
+        <h1>{{ 'Редакция на %name%'|trans({'%name%': organizer.Name}) }}</h1>
+        {{ include('admin/organizer/_form.html.twig', {button_label: 'Запази'|trans}) }}
+        <div class="action-list mt-3">{{ include('admin/organizer/_delete_form.html.twig') }}</div>
+    </main>
+{% endblock %}

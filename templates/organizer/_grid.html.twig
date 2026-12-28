@@ -1,0 +1,58 @@
+{% set isSearchGrid = matchingTrayIds is defined %}
+{% set isEditing = editing|default(false) %}
+
+<div
+    class="organizer-grid {{ gridClass|default('') }}{{ isEditing ? ' is-editing' }}"
+    style="--column-count: {{ organizer.numColumns }}; --row-count: {{ organizer.numRows }};"
+    role="group"
+    aria-label="{{ 'Чекмеджета в %name%'|trans({'%name%': organizer.Name}) }}"
+    {% if isEditing %}data-move-token="{{ csrf_token('move-tray') }}" data-move-failed="{{ 'Преместването не е записано. Провери връзката и опитай пак.'|trans }}"{% endif %}
+>
+    {% for column in 1..organizer.numColumns %}
+        <span class="grid-axis grid-axis-column" style="grid-row: 1; grid-column: {{ column + 1 }};" aria-hidden="true">{{ column_letter(column) }}</span>
+    {% endfor %}
+    {% for row in 1..organizer.numRows %}
+        <span class="grid-axis grid-axis-row" style="grid-row: {{ row + 1 }}; grid-column: 1;" aria-hidden="true">{{ row }}</span>
+        {% for column in 1..organizer.numColumns %}
+            {% set cellKey = row ~ ':' ~ column %}
+            {% if trayStarts[cellKey] is defined %}
+                {% set tray = trayStarts[cellKey] %}
+                {% set isMatch = not isSearchGrid or tray.id in matchingTrayIds %}
+                <a
+                    class="tray-cell{% if isSearchGrid %} search-grid-tray{% endif %}{% if isSearchGrid and isMatch %} is-match{% elseif isSearchGrid %} is-muted{% endif %}"
+                    href="{{ isEditing ? path('admin_organizer_tray_edit', {id: organizer.id, trayId: tray.id}) : path('tray_show', {id: tray.id}) }}"
+                    style="grid-row: {{ tray.Row + 1 }} / span {{ tray.RowSpan }}; grid-column: {{ tray.Pillar + 1 }} / span {{ tray.ColumnSpan }};"
+                    data-panel-link
+                    {% if isEditing %}
+                        draggable="false"
+                        data-tray
+                        data-move-url="{{ path('admin_organizer_tray_move', {id: organizer.id, trayId: tray.id}) }}"
+                        data-row="{{ tray.Row }}"
+                        data-column="{{ tray.Pillar }}"
+                        data-row-span="{{ tray.RowSpan }}"
+                        data-column-span="{{ tray.ColumnSpan }}"
+                    {% endif %}
+                >
+                    <small>{{ tray.address }}</small>
+                    {% if tray.Picture %}
+                        <img src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="">
+                    {% endif %}
+                    <span{% if not tray.Content %} class="text-muted"{% endif %}>{{ tray.Content ?: 'Неописано'|trans }}</span>
+                    {% if isEditing %}<span class="tray-resize" data-tray-resize title="{{ 'Разпъни или свий'|trans }}" aria-hidden="true"></span>{% endif %}
+                </a>
+            {% elseif occupiedCells[cellKey] is not defined %}
+                {% if isEditing %}
+                    <a
+                        class="organizer-empty-cell"
+                        href="{{ path('admin_organizer_tray_new', {id: organizer.id, row: row, column: column}) }}"
+                        style="grid-row: {{ row + 1 }}; grid-column: {{ column + 1 }};"
+                        aria-label="{{ 'Добави чекмедже на %address%'|trans({'%address%': cell_address(row, column)}) }}"
+                        data-panel-link
+                    >+</a>
+                {% else %}
+                    <div class="organizer-empty-cell" style="grid-row: {{ row + 1 }}; grid-column: {{ column + 1 }};" aria-hidden="true"></div>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+</div>

@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page_title|trans }}: {{ organizer.Name }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('organizer_show', {id: organizer.id, edit: 1}) }}">← {{ organizer.Name }}</a></p>
+        <div data-panel-content>
+            {% for message in app.flashes('info') %}
+                <div class="alert alert-info">{{ message|trans }}</div>
+            {% endfor %}
+            <p class="eyebrow">{{ page_title|trans }}</p>
+            <h1>{{ tray.address ?: organizer.Name }}</h1>
+
+            {{ form_start(form, {action: app.request.requestUri, attr: {class: 'app-form', 'data-panel-form': ''}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.Content, {attr: {rows: 4, autofocus: true}}) }}
+                {% if tray.Picture %}
+                    <a href="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
+                        <img data-photo-preview class="tray-photo mb-2" src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}" alt="{{ 'Сегашна снимка'|trans }}">
+                    </a>
+                {% endif %}
+                {{ form_row(form.Picture, {label: tray.Picture ? 'Нова снимка (jpg или png)'|trans : 'Снимка (jpg или png)'|trans}) }}
+                {% set layoutHasErrors = not form.Row.vars.valid or not form.Pillar.vars.valid or not form.RowSpan.vars.valid or not form.ColumnSpan.vars.valid or not form.vars.valid %}
+                <details class="tray-layout-fields"{% if layoutHasErrors or not tray.address %} open{% endif %}>
+                    <summary>{{ 'Място и размер'|trans }}</summary>
+                    <div class="tray-layout-grid">
+                        {{ form_row(form.Pillar) }}
+                        {{ form_row(form.Row) }}
+                        {{ form_row(form.ColumnSpan) }}
+                        {{ form_row(form.RowSpan) }}
+                    </div>
+                </details>
+                <div class="action-list">
+                    <button class="btn btn-primary">{{ button_label|trans }}</button>
+                    {% if tray.id is null %}
+                        <button class="btn btn-outline-primary" name="next" value="1">{{ 'Добави и следващото'|trans }}</button>
+                    {% endif %}
+                </div>
+            {{ form_end(form) }}
+
+            {% if tray.id is not null %}
+                <form class="tray-delete-form" method="post" action="{{ path('admin_organizer_tray_delete', {id: organizer.id, trayId: tray.id}) }}" data-panel-form data-confirm="{{ 'Сигурен ли си, че искаш да изтриеш това чекмедже?'|trans }}" onsubmit="return confirm(this.dataset.confirm);">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tray.id) }}">
+                    <button class="btn btn-link text-danger">{{ 'Изтрий чекмеджето'|trans }}</button>
+                </form>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}

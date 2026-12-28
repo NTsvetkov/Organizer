@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Органайзъри'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="dashboard py-4">
+        <div class="dashboard-heading">
+            <div>
+                <p class="eyebrow">{{ 'Моят инвентар'|trans }}</p>
+                <h1>{{ 'Органайзъри'|trans }}</h1>
+                <p class="text-muted mb-0">{{ 'Избери органайзър или потърси какво има вътре или къде е.'|trans }}</p>
+            </div>
+            <a href="{{ path('admin_organizer_new') }}" class="btn btn-outline-primary">{{ 'Добави'|trans }}</a>
+        </div>
+
+        <form class="dashboard-search" method="get" action="{{ path('default') }}" role="search">
+            <label for="inventory-search" class="visually-hidden">{{ 'Търси съдържание'|trans }}</label>
+            <input id="inventory-search" class="form-control" name="q" value="{{ query }}" placeholder="{{ 'Търси: ESP32, резистори, винтове…'|trans }}" autofocus>
+            <button class="btn btn-primary">{{ 'Търси'|trans }}</button>
+            {% if query %}
+                <a class="btn btn-link" href="{{ path('default') }}">{{ 'Изчисти'|trans }}</a>
+            {% endif %}
+        </form>
+
+        {% if query %}
+            {% set organizerCount = searchLayouts|length %}
+            <section class="search-results" aria-labelledby="search-results-heading">
+                <div class="d-flex justify-content-between align-items-baseline gap-3 mb-2">
+                    <h2 id="search-results-heading">{{ 'Резултати за „%query%“'|trans({'%query%': query}) }}</h2>
+                    <span class="text-muted">{{ 'count.results'|trans({'%count%': organizerCount}) }}</span>
+                </div>
+                {% for layout in searchLayouts %}
+                    {% set organizer = layout.organizer %}
+                    {% set matchCount = layout.matchingTrayIds|length %}
+                    <section class="search-organizer" aria-labelledby="search-organizer-{{ organizer.id }}">
+                        <div class="search-organizer-heading">
+                            <div>
+                                <h3 id="search-organizer-{{ organizer.id }}">{{ organizer.Name }}</h3>
+                                <p>
+                                    {%- if organizer.place %}{{ organizer.place.path }} · {% endif -%}
+                                    {%- if organizer.container %}{{ 'Кутия'|trans }}{% elseif matchCount %}{{ 'count.found_trays'|trans({'%count%': matchCount}) }} · {{ organizer.numRows }} × {{ organizer.numColumns }}{% else %}{{ 'Съвпада името или мястото'|trans }} · {{ organizer.numRows }} × {{ organizer.numColumns }}{% endif -%}
+                                </p>
+                            </div>
+                            <a href="{{ path('organizer_show', {id: organizer.id}) }}">{{ 'Отвори'|trans }} →</a>
+                        </div>
+                        {% if organizer.container %}
+                            {% if organizer.content %}<p class="tray-content mb-0">{{ organizer.content }}</p>{% endif %}
+                        {% else %}
+                        <div data-grid-region>
+                        {{ include('organizer/_grid.html.twig', {
+                            organizer: organizer,
+                            trayStarts: layout.trayStarts,
+                            occupiedCells: layout.occupiedCells,
+                            matchingTrayIds: layout.matchingTrayIds,
+                            gridClass: 'search-organizer-grid'
+                        }) }}
+                        </div>
+                        {% endif %}
+                    </section>
+                {% else %}
+                    <p class="alert alert-light border mb-0">{{ 'Няма чекмеджета или органайзъри, които съдържат всички търсени думи.'|trans }}</p>
+                {% endfor %}
+            </section>
+        {% else %}
+            {% for group in groups %}
+                {% if groups|length > 1 or group.place %}
+                    <h2 class="place-heading"{% if group.place %} id="place-{{ group.place.id }}"{% endif %}>{{ group.place ? group.place.path : 'Без място'|trans }}</h2>
+                {% endif %}
+                <section class="organizer-dashboard" aria-label="{{ group.place ? group.place.path : 'Органайзъри и кутии'|trans }}">
+                    {% for organizer in group.organizers %}
+                        <a href="{{ path('organizer_show', {id: organizer.id}) }}" class="organizer-dashboard-card">
+                            {% set imagePath = organizer.Picture
+                                ? asset('uploads/organizer-pictures/thumbnails/' ~ organizer.Picture)
+                                : asset('images/noimage.jpg')
+                            %}
+                            <img src="{{ imagePath }}" alt="" loading="lazy">
+                            <span class="organizer-dashboard-card-body">
+                                <strong>{{ organizer.name }}</strong>
+                                <small>{{ include('organizer/_summary.html.twig', {organizer: organizer}) }}</small>
+                            </span>
+                        </a>
+                    {% endfor %}
+                </section>
+            {% else %}
+                <div class="alert alert-info">
+                    {{ 'Няма добавени органайзъри.'|trans }}
+                    <a href="{{ path('admin_organizer_new') }}">{{ 'Създай първия'|trans }}</a>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </main>
+    {{ include('organizer/_panel.html.twig') }}
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/tray-panel.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,4 @@
+<form class="delete-form" method="post" action="{{ path('admin_tray_delete', {'id': tray.id}) }}" onsubmit="return confirm({{ 'Сигурен ли си, че искаш да изтриеш това чекмедже?'|trans|json_encode|e('html_attr') }});">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ tray.id) }}">
+    <button class="btn btn-outline-danger">{{ 'Изтрий'|trans }}</button>
+</form>

@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Етикети за печат'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        @page { size: A4 portrait; margin: 0; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <main class="label-print py-4">
+        <div class="no-print mb-3">
+            <p><a href="{{ path('admin_label_index') }}">← {{ 'Етикети'|trans }}</a></p>
+            <h1>{{ 'Етикети за печат'|trans }}</h1>
+            <p>{{ 'count.labels'|trans({'%count%': labelCount}) }}, {{ 'count.sheets'|trans({'%count%': pages|length}) }} A4. {{ 'При печат остави пълния мащаб (100 на сто) и изключи горния и долния колонтитул.'|trans }}</p>
+            <button type="button" class="btn btn-primary" onclick="window.print()">{{ 'Отпечатай'|trans }}</button>
+        </div>
+        <div class="label-pages">
+            {% for page in pages %}
+                <section class="label-page label-page-{{ sheet.value }}" style="--columns: {{ sheet.columns }}; --rows: {{ sheet.rows }};" aria-label="{{ 'Лист %number%'|trans({'%number%': loop.index}) }}">
+                    {% for label in page %}
+                        {% if label %}
+                            <article class="label">
+                                <img src="{{ label.qrCode }}" alt="{{ 'QR код към %name%'|trans({'%name%': label.title}) }}">
+                                <div>
+                                    {% if label.above %}<p class="label-above">{{ label.above }}</p>{% endif %}
+                                    <p class="label-title">{{ label.title }}</p>
+                                    {% if label.text %}<p class="label-text">{{ label.text }}</p>{% endif %}
+                                </div>
+                            </article>
+                        {% else %}
+                            <div></div>
+                        {% endif %}
+                    {% endfor %}
+                </section>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

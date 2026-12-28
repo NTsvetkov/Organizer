@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Нов органайзър или кутия'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('admin_organizer_index') }}">← {{ 'Органайзъри'|trans }}</a></p>
+        <h1>{{ 'Нов органайзър или кутия'|trans }}</h1>
+        {{ include('admin/organizer/_form.html.twig', {button_label: 'Добави'|trans}) }}
+    </main>
+{% endblock %}

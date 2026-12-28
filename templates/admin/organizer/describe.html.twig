@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ tray.address }}: {{ organizer.Name }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page describe-page py-4">
+        <p><a href="{{ path('organizer_show', {id: organizer.id}) }}">← {{ organizer.Name }}</a></p>
+        <header class="describe-header">
+            <h1>{{ tray.address }}</h1>
+            <span class="text-muted">{{ (photosOnly ? 'count.without_photo' : 'count.undescribed')|trans({'%count%': remainingCount}) }}</span>
+        </header>
+        {% if photosOnly and tray.Content %}
+            <p class="tray-content">{{ tray.Content }}</p>
+        {% endif %}
+
+        {% set step = photosOnly ? {photos: 1} : {} %}
+        {{ form_start(form, {
+            action: path('admin_organizer_describe', {id: organizer.id, cell: cell}|merge(step)|merge(tray.id ? {tray: tray.id} : {})),
+            attr: {class: 'app-form', 'data-describe-form': '', 'data-saving': 'Записва се…'|trans}|merge(photosOnly ? {'data-photos-only': ''} : {}),
+        }) }}
+            {{ form_errors(form) }}
+            <div class="photo-picker">
+                <label for="{{ form.Picture.vars.id }}">
+                    <img alt="" data-photo-preview{% if tray.Picture %} src="{{ asset('uploads/tray-pictures/thumbnails/' ~ tray.Picture) }}"{% else %} hidden{% endif %}>
+                    <span class="btn {{ photosOnly ? 'btn-primary btn-lg' : 'btn-outline-primary' }}">{{ tray.Picture ? 'Снимай отново'|trans : 'Снимай чекмеджето'|trans }}</span>
+                </label>
+                {{ form_widget(form.Picture, {camera_button: false, attr: form.Picture.vars.attr|merge({class: 'visually-hidden'})}) }}
+                {{ form_errors(form.Picture) }}
+            </div>
+            {% if not photosOnly %}
+                {{ form_row(form.Content, {attr: {rows: 2}}) }}
+            {% endif %}
+            <div class="action-list">
+                <button class="btn {{ photosOnly ? 'btn-outline-primary' : 'btn-primary' }}">{{ 'Запази и следващото'|trans }}</button>
+                <a class="btn btn-outline-secondary" href="{{ path('admin_organizer_describe', {id: organizer.id, cell: cell + 1}|merge(step)) }}">{{ 'Пропусни'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/tray-describe.js') }}" defer></script>
+{% endblock %}

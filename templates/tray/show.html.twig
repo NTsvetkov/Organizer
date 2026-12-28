@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ organizer.Name }}: {{ tray.address }}{% endblock %}
+
+{% block body %}
+    <main class="tray-detail-page py-4">
+        <p><a href="{{ path('organizer_show', {id: organizer.id}) }}">← {{ organizer.Name }}</a></p>
+        <div data-panel-content>
+            <p class="eyebrow">{{ organizer.Name }}</p>
+            <h1>{{ tray.address }}</h1>
+
+            {% if tray.Picture %}
+                <a href="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" data-lightbox="{{ organizer.Name }}: {{ tray.address }}">
+                    <img class="tray-photo mb-3" src="{{ asset('uploads/tray-pictures/' ~ tray.Picture) }}" alt="{{ 'Снимка на %name%'|trans({'%name%': tray.address}) }}">
+                </a>
+            {% endif %}
+
+            <p class="tray-content">{{ tray.Content ?: 'Няма описано съдържание.'|trans }}</p>
+            <a class="btn btn-primary" href="{{ path('admin_organizer_tray_edit', {id: organizer.id, trayId: tray.id}) }}" data-panel-link>{{ 'Редактирай'|trans }}</a>
+            <a class="btn btn-outline-secondary" href="{{ path('admin_label_index', {tray: tray.id}) }}">{{ 'Етикет'|trans }}</a>
+        </div>
+    </main>
+{% endblock %}

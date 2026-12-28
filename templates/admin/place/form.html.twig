@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ page_title|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('admin_place_index') }}">← {{ 'Места'|trans }}</a></p>
+        <h1>{{ page_title|trans }}</h1>
+        {{ form_start(form, {attr: {class: 'app-form'}}) }}
+            {{ form_widget(form) }}
+            <button class="btn btn-primary">{{ button_label|trans }}</button>
+        {{ form_end(form) }}
+    </main>
+{% endblock %}

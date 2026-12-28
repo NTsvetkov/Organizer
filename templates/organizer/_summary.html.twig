@@ -1,0 +1,5 @@
+{% if organizer.container -%}
+    {{ 'Кутия'|trans }}{% if organizer.content %} · {{ organizer.content|slice(0, 60) }}{{ organizer.content|length > 60 ? '…' }}{% endif %}
+{%- else -%}
+    {{ 'count.trays'|trans({'%count%': organizer.trays|length}) }} · {{ organizer.numRows }} × {{ organizer.numColumns }}
+{%- endif %}

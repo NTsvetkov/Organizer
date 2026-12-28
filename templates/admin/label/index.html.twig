@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Етикети'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <h1>{{ 'Етикети'|trans }}</h1>
+        <p class="text-muted">{{ 'Избери какво да се отпечата. Кодовете ще водят към %address%, затова печатай от адреса, който се отваря и на телефона.'|trans({'%address%': app.request.schemeAndHttpHost}) }}</p>
+
+        {% if organizers %}
+            <form method="post" action="{{ path('admin_label_print') }}"
+                data-text-none="{{ 'Нищо не е избрано'|trans }}"
+                data-text-label="{{ 'count.labels'|trans({'%count%': 1}) }}"
+                data-text-labels="{{ 'count.labels'|trans({'%count%': 2})|replace({'2': '#'}) }}"
+                data-text-sheet="{{ 'count.sheets'|trans({'%count%': 1}) }}"
+                data-text-sheets="{{ 'count.sheets'|trans({'%count%': 2})|replace({'2': '#'}) }}"
+                data-text-select="{{ 'Избери всички'|trans }}"
+                data-text-clear="{{ 'Махни всички'|trans }}"
+                data-label-form
+            >
+                {% for organizer in organizers %}
+                    {% set selected = organizer.id == selectedOrganizerId %}
+                    <fieldset class="label-choice" data-label-group>
+                        <legend>{{ organizer.Name }}{% if organizer.place %} <small>{{ organizer.place.path }}</small>{% endif %}</legend>
+                        <label class="form-check">
+                            <input class="form-check-input" type="checkbox" name="organizers[]" value="{{ organizer.id }}"{% if selected %} checked{% endif %}>
+                            <span class="form-check-label">{{ organizer.container ? 'Кутията'|trans : 'Целият органайзър'|trans }}</span>
+                        </label>
+                        {% if not organizer.container and organizer.trays|length %}
+                            {% set trays = organizer.trays|sort((a, b) => a.Row <=> b.Row ?: a.Pillar <=> b.Pillar) %}
+                            <details{% if selected or selectedTrayId in trays|map(tray => tray.id) %} open{% endif %}>
+                                <summary>{{ 'Чекмеджета'|trans }} ({{ trays|length }})</summary>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-label-all hidden>{{ 'Избери всички'|trans }}</button>
+                                <div class="label-trays">
+                                    {% for tray in trays %}
+                                        <label class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="trays[]" value="{{ tray.id }}"{% if tray.id == selectedTrayId %} checked{% endif %}>
+                                            <span class="form-check-label"><strong>{{ tray.address }}</strong> {{ tray.Content }}</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </details>
+                        {% endif %}
+                    </fieldset>
+                {% endfor %}
+
+                <div class="label-options">
+                    <div>
+                        <label class="form-label" for="label-sheet">{{ 'Размер'|trans }}</label>
+                        <select class="form-select" id="label-sheet" name="sheet">
+                            {% for sheet in sheets %}
+                                <option value="{{ sheet.value }}" data-per-page="{{ sheet.perPage }}"{% if sheet.value == 'medium' %} selected{% endif %}>{{ sheet.title|trans }} ({{ '%count% на лист'|trans({'%count%': sheet.perPage}) }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="label-skip">{{ 'Пропусни отначало'|trans }}</label>
+                        <input class="form-control" id="label-skip" type="number" name="skip" value="0" min="0" max="64" aria-describedby="label-skip-help">
+                        <div class="form-text" id="label-skip-help">{{ 'Ако първите места на листа вече са изрязани.'|trans }}</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary">{{ 'Подготви за печат'|trans }}</button>
+                <span class="text-muted ms-2" data-label-count aria-live="polite"></span>
+            </form>
+        {% else %}
+            <p class="alert alert-info mb-0">{{ 'Няма органайзъри и кутии за етикети.'|trans }}</p>
+        {% endif %}
+    </main>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/labels.js') }}" defer></script>
+{% endblock %}

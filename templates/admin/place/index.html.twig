@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Места'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <div class="page-heading">
+            <div>
+                <h1>{{ 'Места'|trans }}</h1>
+                <p>{{ 'Стаи, шкафове и рафтове, на които стоят органайзърите и кутиите.'|trans }}</p>
+            </div>
+            <a class="btn btn-primary" href="{{ path('admin_place_new') }}">{{ 'Добави място'|trans }}</a>
+        </div>
+
+        {% if places %}
+            <ul class="place-list">
+                {% for place in places %}
+                    {% set count = organizerCounts[place.id]|default(0) %}
+                    <li style="--depth: {{ place.depth }};">
+                        <div class="place-name">
+                            <strong>{{ place.name }}</strong>
+                            <small>{% if count %}<a href="{{ path('default') }}#place-{{ place.id }}">{{ 'count.stored'|trans({'%count%': count}) }}</a>{% else %}{{ 'празно'|trans }}{% endif %}</small>
+                        </div>
+                        <div class="place-actions">
+                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_place_new', {parent: place.id}) }}" aria-label="{{ 'Добави място в %name%'|trans({'%name%': place.name}) }}">+ {{ 'вътре'|trans }}</a>
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_place_edit', {id: place.id}) }}" aria-label="{{ 'Редактирай %name%'|trans({'%name%': place.name}) }}">{{ 'Редактирай'|trans }}</a>
+                            <form method="post" action="{{ path('admin_place_delete', {id: place.id}) }}" onsubmit="return confirm({{ 'Да се изтрие ли мястото? Нещата в него отиват едно ниво нагоре.'|trans|json_encode|e('html_attr') }});">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-place' ~ place.id) }}">
+                                <button class="btn btn-sm btn-outline-danger" aria-label="{{ 'Изтрий %name%'|trans({'%name%': place.name}) }}">{{ 'Изтрий'|trans }}</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="alert alert-info mb-0">{{ 'Няма добавени места. Започни със стая, например „Гараж“, и после добави шкафовете в нея.'|trans }}</p>
+        {% endif %}
+    </main>
+{% endblock %}

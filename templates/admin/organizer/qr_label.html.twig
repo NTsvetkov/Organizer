@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'QR етикет'|trans }}: {{ organizer.Name }}{% endblock %}
+
+{% block body %}
+    <main class="qr-label-page py-4">
+        <p class="no-print"><a href="{{ path('admin_organizer_show', {id: organizer.id}) }}">← {{ organizer.Name }}</a></p>
+
+        <section class="qr-label">
+            <p class="eyebrow">{{ organizer.place ? organizer.place.path : (organizer.container ? 'Кутия'|trans : 'Органайзър'|trans) }}</p>
+            <h1>{{ organizer.Name }}</h1>
+            <img src="{{ path('admin_organizer_qr_code', {id: organizer.id}) }}" alt="{{ 'QR код към %name%'|trans({'%name%': organizer.Name}) }}">
+            <p class="qr-label-url">{{ organizerUrl }}</p>
+        </section>
+
+        <div class="action-list no-print mt-4">
+            <button type="button" class="btn btn-primary" onclick="window.print()">{{ 'Отпечатай етикета'|trans }}</button>
+            <a class="btn btn-outline-secondary" href="{{ path('admin_organizer_qr_code', {id: organizer.id}) }}" download="organizer-{{ organizer.id }}-qr.png">{{ 'Изтегли PNG'|trans }}</a>
+        </div>
+        <p class="text-muted small no-print mt-3 mb-0">{{ 'QR кодът отваря този точен адрес. Отпечатвай го след като адресът на сайта е окончателен.'|trans }}</p>
+    </main>
+{% endblock %}

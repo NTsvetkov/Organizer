@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Потребители'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <div class="page-heading">
+            <div>
+                <h1>{{ 'Потребители'|trans }}</h1>
+                <p>{{ 'Всеки потребител има еднакъв достъп до семейния инвентар.'|trans }}</p>
+            </div>
+            <a class="btn btn-primary" href="{{ path('admin_user_new') }}">{{ 'Добави потребител'|trans }}</a>
+        </div>
+
+        <div class="admin-card-list">
+            {% for user in users %}
+                <article class="admin-card admin-user-card">
+                    <div class="admin-card-content">
+                        <h2>{{ user.Fullname }}</h2>
+                        <p>{{ user.email }}</p>
+                    </div>
+                    <div class="action-list">
+                        <a class="btn btn-outline-primary" href="{{ path('admin_user_edit', {id: user.id}) }}">{{ 'Редактирай'|trans }}</a>
+                        {% if app.user.id != user.id %}
+                            <form class="delete-form" method="post" action="{{ path('admin_user_delete', {id: user.id}) }}" onsubmit="return confirm({{ 'Да се изтрие ли този потребител?'|trans|json_encode|e('html_attr') }});">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-user' ~ user.id) }}">
+                                <button class="btn btn-outline-danger">{{ 'Изтрий'|trans }}</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <p class="alert alert-info mb-0">{{ 'Няма потребители.'|trans }}</p>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

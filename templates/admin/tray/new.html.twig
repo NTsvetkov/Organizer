@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Ново чекмедже'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('admin_tray_index') }}">← {{ 'Всички чекмеджета'|trans }}</a></p>
+        <h1>{{ 'Ново чекмедже'|trans }}</h1>
+        {{ include('admin/tray/_form.html.twig', {button_label: 'Добави'|trans}) }}
+    </main>
+{% endblock %}

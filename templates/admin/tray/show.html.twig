@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Чекмедже'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-page py-4">
+        <p><a href="{{ path('admin_tray_index') }}">← {{ 'Всички чекмеджета'|trans }}</a></p>
+        <h1>{{ tray.Content ?: 'Неописано чекмедже'|trans }}</h1>
+        <dl class="admin-details">
+            <div><dt>{{ 'Ред'|trans }}</dt><dd>{{ tray.Row }}</dd></div>
+            <div><dt>{{ 'Колона'|trans }}</dt><dd>{{ tray.Pillar }}</dd></div>
+        </dl>
+        <div class="action-list">
+            <a href="{{ path('admin_tray_edit', {'id': tray.id}) }}" class="btn btn-outline-primary">{{ 'Редактирай'|trans }}</a>
+            {{ include('admin/tray/_delete_form.html.twig') }}
+        </div>
+    </main>
+{% endblock %}

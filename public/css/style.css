@@ -23,7 +23,7 @@
 
 .display-settings { display: flex; gap: .5rem; margin: .75rem 0; }
 .display-settings .form-select { width: auto; }
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
     .display-settings { margin: 0; }
     .account-actions + .display-settings { margin-left: .75rem; }
 }

@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'Избери папка'|trans }}{% endblock %}
+
+{% block body %}
+    <main class="admin-form-page py-4">
+        <p><a href="{{ path('admin_settings') }}">← {{ 'Настройки'|trans }}</a></p>
+        <h1>{{ 'Избери папка'|trans }}</h1>
+        {% if path %}
+            <p class="tray-content">{{ path }}</p>
+            <div class="action-list mb-3">
+                <a class="btn btn-primary" href="{{ path('admin_settings', {folder: path}) }}">{{ 'Избери тази папка'|trans }}</a>
+                <a class="btn btn-outline-secondary" href="{{ path('admin_settings_folders', {path: parent}) }}">{{ 'Една папка нагоре'|trans }}</a>
+            </div>
+        {% else %}
+            <p class="text-muted">{{ 'Дисковете на компютъра, на който работи сайтът.'|trans }}</p>
+        {% endif %}
+        <div class="list-group">
+            {% for folder, name in folders %}
+                <a class="list-group-item list-group-item-action" href="{{ path('admin_settings_folders', {path: folder}) }}">{{ name }}</a>
+            {% else %}
+                <p class="text-muted mb-0">{{ 'Вътре няма други папки.'|trans }}</p>
+            {% endfor %}
+        </div>
+    </main>
+{% endblock %}

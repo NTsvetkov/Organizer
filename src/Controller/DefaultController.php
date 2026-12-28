@@ -7,6 +7,7 @@ use App\Entity\Place;
 use App\Repository\OrganizerRepository;
 use App\Repository\PlaceRepository;
 use App\Service\InventorySearch;
+use App\Service\Settings;
 use App\Service\TrayGridBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +29,7 @@ class DefaultController extends AbstractController
         InventorySearch $inventorySearch,
         PlaceRepository $placeRepository,
         TrayGridBuilder $trayGridBuilder,
+        Settings $settings,
     ): Response
     {
         $query = trim((string) $request->query->get('q', ''));
@@ -45,6 +47,7 @@ class DefaultController extends AbstractController
         return $this->render('home/index.html.twig', [
             'groups' => $this->groupByPlace($organizers, $places),
             'query' => $query,
+            'backupError' => $settings->get(Settings::BACKUP_ERROR),
             'searchLayouts' => $searchLayouts,
         ]);
     }

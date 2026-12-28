@@ -86,6 +86,10 @@ php bin/console app:generate-thumbnails       # create missing photo thumbnails
 
 Set `APP_ENV=dev` in `.env`. Run the tests with `php bin/phpunit`. Built with Symfony 7.4, Doctrine and Bootstrap 5.3.
 
+### Credits
+
+Started by [Nikolai Tsvetkov](https://github.com/NTsvetkov) and completed by [Claude](https://claude.com/claude-code), with a little help from Codex.
+
 ### License
 
 [MIT](LICENSE)
@@ -173,6 +177,10 @@ php bin/console app:generate-thumbnails       # създава липсващи�
 ### Разработка
 
 Сложи `APP_ENV=dev` в `.env`. Тестовете се пускат с `php bin/phpunit`. Използва Symfony 7.4, Doctrine и Bootstrap 5.3.
+
+### Автори
+
+Проектът е започнат от [Николай Цветков](https://github.com/NTsvetkov) и е дописан от [Claude](https://claude.com/claude-code), с малка помощ от Codex.
 
 ### Лиценз
 
